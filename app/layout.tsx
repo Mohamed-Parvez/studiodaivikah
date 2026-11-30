@@ -161,7 +161,7 @@ const jsonLd = {
         {
           "@type": "SiteNavigationElement",
           position: 1,
-          name: "About Us",
+          name: "About",
           description:
             "Learn about Studio Daivikah's architectural design philosophy, vision, and team.",
           url: "https://studiodaivikah.com/about",
@@ -185,22 +185,6 @@ const jsonLd = {
         {
           "@type": "SiteNavigationElement",
           position: 4,
-          name: "Careers",
-          description:
-            "Explore career opportunities, internships, and job vacancies at Studio Daivikah.",
-          url: "https://studiodaivikah.com/careers",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: 5,
-          name: "Blog",
-          description:
-            "Read the latest architectural insights, design trends, and project stories.",
-          url: "https://studiodaivikah.com/blog",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: 6,
           name: "Contact",
           description:
             "Get in touch with Studio Daivikah to request an architectural consultation or inquire about services.",
