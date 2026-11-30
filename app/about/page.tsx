@@ -11,14 +11,14 @@ import { staticImages } from "@/lib/staticImages";
 export const metadata: Metadata = {
   title: "About Us | Architecture & Interior Design Firm | Chennai",
   description:
-    "Learn about Studio Daivikah — an architectural practice driven by thoughtful craftsmanship, contextual relevance, and the belief that great design must serve and inspire.",
+    "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
     title: "About Us | Architecture & Interior Design Firm | Chennai | Studio Daivikah",
     description:
-      "Learn about Studio Daivikah — an architectural practice driven by thoughtful craftsmanship, contextual relevance, and the belief that great design must serve and inspire.",
+      "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.",
     url: "https://studiodaivikah.com/about",
   },
 };
@@ -73,14 +73,15 @@ const page = () => {
             &quot;Concept to Creation&quot;
           </p>
           <p className="text-[16px] sm:text-[18px] max-w-[600px] w-full text-black font-normal leading-relaxed">
-            Studio Daivikah is the vision of a passionate architect driven by
-            the belief that great design goes beyond beauty—it must serve,
-            inspire, and endure. Founded on the core values of thoughtful
-            craftsmanship and contextual relevance, the studio is a space where
-            creativity and functionality come together in perfect harmony. With
-            a keen eye for detail and a deep respect for materials, Studio
-            Daivikah creates architectural and interior spaces that are
-            timeless, intuitive, and rooted in purpose. Every project is
+            Studio Daivikah is a multidisciplinary architectural firm
+            specializing in residential, commercial, sustainable design and
+            renovation projects. Driven by the belief that great design goes
+            beyond beauty—it must serve, inspire, and endure. Founded on the core
+            values of thoughtful craftsmanship and contextual relevance, the
+            studio is a space where creativity and functionality come together in
+            perfect harmony. With a keen eye for detail and a deep respect for
+            materials, Studio Daivikah creates architectural and interior spaces
+            that are timeless, intuitive, and rooted in purpose. Every project is
             approached as a unique narrative—carefully shaped to reflect the
             lifestyle, aspirations, and emotions of those who inhabit it.
             Whether it’s a serene home, a vibrant workspace, or a soulful

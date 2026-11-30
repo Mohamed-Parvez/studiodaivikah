@@ -11,11 +11,11 @@ const jost = Jost({
 export const metadata: Metadata = {
   metadataBase: new URL("https://studiodaivikah.com"),
   title: {
-    default: "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+    default: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
     template: "%s | Studio Daivikah",
   },
   description:
-    "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+    "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
   keywords: [
     "Studio Daivikah",
     "Architectural Design",
@@ -61,9 +61,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
     description:
-      "Concept to Creation — Studio Daivikah delivers innovative architectural, interior, and 3D visualization design services.",
+      "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
     url: "https://studiodaivikah.com",
     siteName: "Studio Daivikah",
     images: [
@@ -87,9 +87,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
     description:
-      "Concept to Creation — Studio Daivikah delivers innovative architectural, interior, and 3D visualization design services.",
+      "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
     images: ["https://studiodaivikah.com/images/og-share.png"],
   },
   other: {
@@ -115,7 +115,7 @@ const jsonLd = {
         "Studio Daivikah Chennai",
       ],
       description:
-        "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+        "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
       publisher: {
         "@id": "https://studiodaivikah.com/#organization",
       },
@@ -131,7 +131,7 @@ const jsonLd = {
       },
       image: "https://studiodaivikah.com/images/preview.png",
       description:
-        "Studio Daivikah is an architectural and interior design practice dedicated to creating timeless, functional, and inspiring spaces.",
+        "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
       address: {
         "@type": "PostalAddress",
         streetAddress: "36, Surapet main road, Puthagaram",
@@ -161,9 +161,9 @@ const jsonLd = {
         {
           "@type": "SiteNavigationElement",
           position: 1,
-          name: "About Us",
+          name: "About",
           description:
-            "Learn about Studio Daivikah's architectural design philosophy, vision, and team.",
+            "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.",
           url: "https://studiodaivikah.com/about",
         },
         {
@@ -185,22 +185,6 @@ const jsonLd = {
         {
           "@type": "SiteNavigationElement",
           position: 4,
-          name: "Careers",
-          description:
-            "Explore career opportunities, internships, and job vacancies at Studio Daivikah.",
-          url: "https://studiodaivikah.com/careers",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: 5,
-          name: "Blog",
-          description:
-            "Read the latest architectural insights, design trends, and project stories.",
-          url: "https://studiodaivikah.com/blog",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: 6,
           name: "Contact",
           description:
             "Get in touch with Studio Daivikah to request an architectural consultation or inquire about services.",
