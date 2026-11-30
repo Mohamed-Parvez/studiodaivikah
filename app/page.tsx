@@ -7,14 +7,16 @@ import type { Metadata } from "next";
 import { staticImages } from "@/lib/staticImages";
 
 export const metadata: Metadata = {
-  title: "Concept to Creation | Architecture & Interior Design",
+  title: {
+    absolute: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
+  },
   description:
     "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Concept to Creation | Architecture & Interior Design | Studio Daivikah",
+    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
     description:
       "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
     url: "https://studiodaivikah.com",

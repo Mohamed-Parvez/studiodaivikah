@@ -11,7 +11,7 @@ const jost = Jost({
 export const metadata: Metadata = {
   metadataBase: new URL("https://studiodaivikah.com"),
   title: {
-    default: "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+    default: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
     template: "%s | Studio Daivikah",
   },
   description:
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
     description:
       "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
     url: "https://studiodaivikah.com",
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Studio Daivikah | Architecture & Interior Design Firm | Chennai",
+    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
     description:
       "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
     images: ["https://studiodaivikah.com/images/og-share.png"],
