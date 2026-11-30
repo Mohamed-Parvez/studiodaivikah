@@ -163,7 +163,7 @@ const jsonLd = {
           position: 1,
           name: "About",
           description:
-            "Learn about Studio Daivikah's architectural design philosophy, vision, and team.",
+            "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.",
           url: "https://studiodaivikah.com/about",
         },
         {
