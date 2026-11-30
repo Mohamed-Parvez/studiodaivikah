@@ -9,14 +9,14 @@ import { staticImages } from "@/lib/staticImages";
 export const metadata: Metadata = {
   title: "Concept to Creation | Architecture & Interior Design",
   description:
-    "Welcome to Studio Daivikah — where imagination takes shape in steel and stone. Expert architectural design, 3D visualization, interior architecture, and urban planning.",
+    "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     title: "Concept to Creation | Architecture & Interior Design | Studio Daivikah",
     description:
-      "Welcome to Studio Daivikah — where imagination takes shape in steel and stone. Expert architectural design, 3D visualization, interior architecture, and urban planning.",
+      "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
     url: "https://studiodaivikah.com",
   },
 };
