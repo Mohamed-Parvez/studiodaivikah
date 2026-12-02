@@ -1,52 +1,38 @@
 import type { Metadata } from "next";
 import PublicationsContent from "@/components/publications/publicationsContent";
+import { SITE_CONFIG } from "@/constants/site";
+import { createBreadcrumbJsonLd, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+
+const publicationsDescription =
+  "Explore Studio Daivikah publications, press features, external articles, and published architectural works.";
 
 export const metadata: Metadata = {
-  title: "Publications | Studio Daivikah",
-  description:
-    "Explore Studio Daivikah publications, press features, external articles, and published architectural works.",
+  title: `Publications | ${SITE_CONFIG.name}`,
+  description: publicationsDescription,
   alternates: {
     canonical: "/publications",
   },
   openGraph: {
-    title: "Publications | Studio Daivikah",
-    description:
-      "Explore Studio Daivikah publications, press features, external articles, and published architectural works.",
-    url: "https://studiodaivikah.com/publications",
+    title: `Publications | ${SITE_CONFIG.name}`,
+    description: publicationsDescription,
+    url: `${SITE_CONFIG.url}/publications`,
   },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Studio Daivikah Publications",
-  url: "https://studiodaivikah.com/publications",
-  description: "External publication features, articles, and press mentions of Studio Daivikah.",
-  publisher: {
-    "@type": "ArchitecturalStudio",
-    name: "Studio Daivikah",
-    url: "https://studiodaivikah.com",
-  },
+  name: `${SITE_CONFIG.name} Publications`,
+  url: `${SITE_CONFIG.url}/publications`,
+  description:
+    "External publication features, articles, and press mentions of Studio Daivikah.",
+  publisher: STUDIO_PUBLISHER_JSON_LD,
 };
 
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://studiodaivikah.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Publications",
-      item: "https://studiodaivikah.com/publications",
-    },
-  ],
-};
+const breadcrumbJsonLd = createBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Publications", path: "/publications" },
+]);
 
 export default function PublicationsPage() {
   return (

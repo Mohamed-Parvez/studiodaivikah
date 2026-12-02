@@ -5,21 +5,20 @@ import Navbar from "@/components/nav/navbar";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { staticImages } from "@/lib/staticImages";
+import { SITE_CONFIG } from "@/constants/site";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
+    absolute: SITE_CONFIG.title,
   },
-  description:
-    "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
+  description: SITE_CONFIG.description,
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
-    description:
-      "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
-    url: "https://studiodaivikah.com",
+    title: SITE_CONFIG.title,
+    description: SITE_CONFIG.description,
+    url: SITE_CONFIG.url,
   },
 };
 

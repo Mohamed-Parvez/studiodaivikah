@@ -25,67 +25,19 @@ import {
   MapPin,
   Award,
 } from "lucide-react";
+import {
+  CAREER_DEPARTMENTS,
+  CAREER_EXPERIENCE_LEVELS,
+  CAREER_JOB_TYPES,
+  DEFAULT_JOB_EXPERIENCE,
+} from "@/constants/careers";
+import type { ApplicationItem, JobItem } from "@/types";
 
-export interface JobItem {
-  id: string;
-  title: string;
-  department: string;
-  location: string;
-  jobType: string;
-  experience: string;
-  salary?: string | null;
-  description: string;
-  responsibilities: string[];
-  requirements: string[];
-  benefits: string[];
-  isOpen: boolean;
-  isHidden: boolean;
-  createdAt: string;
-  updatedAt: string;
-  _count?: {
-    applications: number;
-  };
-}
+export type { ApplicationItem, JobItem };
 
-export interface ApplicationItem {
-  id: string;
-  jobId: string;
-  name: string;
-  email: string;
-  phone: string;
-  experience: string;
-  portfolioUrl?: string | null;
-  resumeUrl?: string | null;
-  message?: string | null;
-  status: "PENDING" | "REVIEWED" | "SHORTLISTED" | "REJECTED" | string;
-  createdAt: string;
-  job?: {
-    id: string;
-    title: string;
-    department: string;
-    location: string;
-  };
-}
-
-const DEPARTMENTS = [
-  "Architecture",
-  "Interior Design",
-  "3D Visualization",
-  "Urban Planning & Design",
-  "Landscape Architecture",
-  "Project Management",
-  "Site Engineering",
-  "Business & Operations",
-];
-
-const JOB_TYPES = ["Full-time", "Part-time", "Internship", "Contract"];
-
-const EXPERIENCE_LEVELS = [
-  "0-1 Years (Fresher)",
-  "1-3 Years",
-  "3-5 Years",
-  "5+ Years",
-];
+const DEPARTMENTS = CAREER_DEPARTMENTS;
+const JOB_TYPES = CAREER_JOB_TYPES;
+const EXPERIENCE_LEVELS = CAREER_EXPERIENCE_LEVELS;
 
 export default function AdminCareers() {
   const [activeTab, setActiveTab] = useState<"jobs" | "applications">("jobs");
@@ -113,7 +65,7 @@ export default function AdminCareers() {
     department: "Architecture",
     location: "Chennai (On-site)",
     jobType: "Full-time",
-    experience: "0-1 Years (Fresher)",
+    experience: DEFAULT_JOB_EXPERIENCE,
     salary: "",
     description: "",
     responsibilities: "",
@@ -190,7 +142,7 @@ export default function AdminCareers() {
       department: "Architecture",
       location: "Chennai (On-site)",
       jobType: "Full-time",
-      experience: "0-1 Years (Fresher)",
+      experience: DEFAULT_JOB_EXPERIENCE,
       salary: "",
       description: "",
       responsibilities: "",

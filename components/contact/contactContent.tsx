@@ -12,6 +12,7 @@ import MainFooter from "@/components/footer/mainfooter";
 import Footer from "@/components/footer/footer";
 import Navbar from "@/components/nav/navbar";
 import { staticImages } from "@/lib/staticImages";
+import { SITE_CONFIG } from "@/constants/site";
 
 const ContactSchema = z.object({
   name: z
@@ -109,11 +110,11 @@ const ContactContent = () => {
                 Call Us
               </p>
               <Link
-                href={`https://wa.me/917550237036?text=Hello%20Studio%20Daivikah`}
+                href={SITE_CONFIG.contact.whatsappHref}
                 className="flex-center mt-2"
               >
                 <p className="text-gray-700 hover:text-black transition-colors">
-                  +91 75502 37036
+                  {SITE_CONFIG.contact.phoneDisplay}
                 </p>
               </Link>
             </div>

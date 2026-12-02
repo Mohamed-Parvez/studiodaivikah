@@ -1,18 +1,22 @@
 import type { Metadata } from "next";
 import ServicesContent from "@/components/services/servicesContent";
+import { SITE_CONFIG } from "@/constants/site";
+import { SERVICES_SCHEMA_OFFERS } from "@/constants/services";
+import { createBreadcrumbJsonLd, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+
+const servicesDescription =
+  "Explore Studio Daivikah's architectural design, 3D modeling & visualization, interior architecture, urban planning, and project management services.";
 
 export const metadata: Metadata = {
   title: "Architectural & Interior Services",
-  description:
-    "Explore Studio Daivikah's architectural design, 3D modeling & visualization, interior architecture, urban planning, and project management services.",
+  description: servicesDescription,
   alternates: {
     canonical: "/services",
   },
   openGraph: {
-    title: "Architectural & Interior Services | Studio Daivikah",
-    description:
-      "Explore Studio Daivikah's architectural design, 3D modeling & visualization, interior architecture, urban planning, and project management services.",
-    url: "https://studiodaivikah.com/services",
+    title: `Architectural & Interior Services | ${SITE_CONFIG.name}`,
+    description: servicesDescription,
+    url: `${SITE_CONFIG.url}/services`,
   },
 };
 
@@ -20,69 +24,25 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Service",
   serviceType: "Architectural & Interior Design",
-  provider: {
-    "@type": "ArchitecturalStudio",
-    name: "Studio Daivikah",
-    url: "https://studiodaivikah.com",
-  },
+  provider: STUDIO_PUBLISHER_JSON_LD,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Architectural & Design Services",
-    itemListElement: [
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Architectural Design",
-          description: "Innovative and functional space planning combined with structural excellence.",
-        },
+    itemListElement: SERVICES_SCHEMA_OFFERS.map((offer) => ({
+      "@type": "Offer",
+      itemOffered: {
+        "@type": "Service",
+        name: offer.name,
+        description: offer.description,
       },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "3D Modeling & Visualization",
-          description: "Photorealistic 3D renders and architectural visualization.",
-        },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Interior Architecture",
-          description: "Harmonious and functional interior spaces tailored to client lifestyle.",
-        },
-      },
-      {
-        "@type": "Offer",
-        itemOffered: {
-          "@type": "Service",
-          name: "Project Management",
-          description: "End-to-end architectural project management, budget control, and quality assurance.",
-        },
-      },
-    ],
+    })),
   },
 };
 
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://studiodaivikah.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Services",
-      item: "https://studiodaivikah.com/services",
-    },
-  ],
-};
+const breadcrumbJsonLd = createBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Services", path: "/services" },
+]);
 
 export default function ServicesPage() {
   return (

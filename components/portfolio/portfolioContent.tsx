@@ -5,30 +5,10 @@ import Footer from "@/components/footer/footer";
 import Navbar from "@/components/nav/navbar";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { PORTFOLIO_FILTER_BUTTONS } from "@/constants/portfolio";
+import type { PortfolioProject as Project } from "@/types";
 
-const PortfolioButtons = [
-  { id: 1, label: "ALL" },
-  { id: 2, label: "ARCHITECTURE" },
-  { id: 3, label: "INTERIOR DESIGN" },
-  { id: 4, label: "VISUALIZATION" },
-  { id: 5, label: "PROJECT MANAGEMENT" },
-  { id: 6, label: "SUSTAINABILITY" },
-  { id: 7, label: "ONGOING" },
-  { id: 8, label: "COMPLETED" },
-];
-
-type Project = {
-  id: string;
-  type: string;
-  title: string;
-  image: string;
-  createdAt: string;
-  blog?: {
-    id: string;
-    paragraphs: string[];
-    images: string[];
-  };
-};
+const PortfolioButtons = PORTFOLIO_FILTER_BUTTONS;
 
 const PortfolioContent = () => {
   const [selectedBtn, setSelectedBtn] = useState<number>(1);

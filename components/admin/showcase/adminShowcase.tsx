@@ -6,13 +6,9 @@
 
 import React, { useState, useEffect } from "react";
 import { Upload, Plus, Edit, Trash2, Save, X, Eye, EyeOff } from "lucide-react";
-
-type GalleryImage = {
-  id: string;
-  image: string;
-  isHidden?: boolean;
-  createdAt: string;
-};
+import { CLOUDINARY_PRESETS } from "@/constants/cloudinary";
+import { loadCloudinaryWidgetScript, openCloudinaryUploadWidget } from "@/lib/cloudinaryWidget";
+import type { GalleryImage } from "@/types";
 
 const AdminShowcase: React.FC = () => {
   const [images, setImages] = useState<GalleryImage[]>([]);
@@ -30,10 +26,7 @@ const AdminShowcase: React.FC = () => {
 
   // Load Cloudinary widget script
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://widget.cloudinary.com/v2.0/global/all.js";
-    script.async = true;
-    document.body.appendChild(script);
+    loadCloudinaryWidgetScript();
   }, []);
 
   // Fetch images
@@ -200,37 +193,20 @@ const AdminShowcase: React.FC = () => {
     setSelectedImage("");
   };
 
-  // Define a minimal Cloudinary type for TypeScript
-  type Cloudinary = {
-    createUploadWidget: (
-      options: Record<string, unknown>,
-      callback: (error: unknown, result: any) => void
-    ) => { open: () => void };
-  };
-
   const openCloudinaryWidget = () => {
-    const cloudinary = (window as { cloudinary?: Cloudinary }).cloudinary;
-    if (!cloudinary) return;
-
-    const widget = cloudinary.createUploadWidget(
+    openCloudinaryUploadWidget(
       {
-        cloudName: "dbe4dwnzf",
-        uploadPreset: "mpd_portfolio",
-        sources: ["local", "url", "camera"],
+        ...CLOUDINARY_PRESETS.portfolio,
         multiple: false,
         cropping: false,
         folder: "mpd/showcase",
         maxFileSize: 10000000,
         clientAllowedFormats: ["jpg", "jpeg", "png", "webp"],
       },
-      (error: unknown, result: any) => {
-        if (!error && result.event === "success") {
-          setSelectedImage(result.info.secure_url);
-        }
+      (secureUrl) => {
+        setSelectedImage(secureUrl);
       }
     );
-
-    widget.open();
   };
 
   return (

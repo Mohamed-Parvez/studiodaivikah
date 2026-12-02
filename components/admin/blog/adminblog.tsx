@@ -18,34 +18,14 @@ import {
   ArrowRight,
 } from "lucide-react";
 import ImageCropperModal from "../ImageCropperModal";
-
-type Project = {
-  id: string;
-  title: string;
-  image: string;
-  isHidden?: boolean;
-  createdAt: string;
-  blog2?: BlogContent;
-};
-
-type BlogContent = {
-  id: string;
-  projectId: string;
-  paragraphs: string[];
-  images: string[];
-  createdAt: string;
-  updatedAt: string;
-};
-
-type FormDataType = {
-  title: string;
-  image: string;
-};
-
-type BlogFormData = {
-  paragraphs: string[];
-  images: string[];
-};
+import { CLOUDINARY_PRESETS } from "@/constants/cloudinary";
+import { loadCloudinaryWidgetScript, openCloudinaryUploadWidget } from "@/lib/cloudinaryWidget";
+import type {
+  BlogArticleFormData as FormDataType,
+  BlogContent,
+  BlogProject as Project,
+  RichContentFormData as BlogFormData,
+} from "@/types";
 
 const AdminBlog: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -93,10 +73,7 @@ const AdminBlog: React.FC = () => {
 
   // Load Cloudinary widget script
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://widget.cloudinary.com/v2.0/global/all.js";
-    script.async = true;
-    document.body.appendChild(script);
+    loadCloudinaryWidgetScript();
   }, []);
 
   // Fetch projects with blog content
@@ -390,24 +367,10 @@ const AdminBlog: React.FC = () => {
     }));
   };
 
-  // Define a minimal Cloudinary type for TypeScript
-  type Cloudinary = {
-    createUploadWidget: (
-      options: Record<string, unknown>,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      callback: (error: unknown, result: any) => void
-    ) => { open: () => void };
-  };
-
   const openCloudinaryWidget = (isForBlog = false) => {
-    const cloudinary = (window as { cloudinary?: Cloudinary }).cloudinary;
-    if (!cloudinary) return;
-
-    const widget = cloudinary.createUploadWidget(
+    openCloudinaryUploadWidget(
       {
-        cloudName: "dlwlrv6c4",
-        uploadPreset: "mpd_db",
-        sources: ["local", "url", "camera"],
+        ...CLOUDINARY_PRESETS.blog,
         multiple: isForBlog,
         cropping: !isForBlog,
         croppingAspectRatio: 1.6,
@@ -415,25 +378,20 @@ const AdminBlog: React.FC = () => {
         maxFileSize: 5000000,
         clientAllowedFormats: ["jpg", "jpeg", "png"],
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (error: unknown, result: any) => {
-        if (!error && result.event === "success") {
-          if (isForBlog) {
-            setBlogFormData((prev) => ({
-              ...prev,
-              images: [...prev.images, result.info.secure_url],
-            }));
-          } else {
-            setFormData((prev) => ({
-              ...prev,
-              image: result.info.secure_url,
-            }));
-          }
+      (secureUrl) => {
+        if (isForBlog) {
+          setBlogFormData((prev) => ({
+            ...prev,
+            images: [...prev.images, secureUrl],
+          }));
+        } else {
+          setFormData((prev) => ({
+            ...prev,
+            image: secureUrl,
+          }));
         }
       }
     );
-
-    widget.open();
   };
 
   return (

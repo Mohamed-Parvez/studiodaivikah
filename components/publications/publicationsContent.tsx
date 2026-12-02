@@ -3,15 +3,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Footer from "@/components/footer/footer";
 import Navbar from "@/components/nav/navbar";
-
-type PublicationItem = {
-  id: string;
-  title: string;
-  description: string;
-  link: string;
-  image?: string | null;
-  createdAt: string;
-};
+import type { PublicationItem } from "@/types";
 
 const PublicationsContent = () => {
   const [publications, setPublications] = useState<PublicationItem[]>([]);

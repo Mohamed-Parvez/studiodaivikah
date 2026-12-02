@@ -3,6 +3,7 @@ import prisma from "@/lib/Client";
 import nodemailer from "nodemailer";
 import path from "path";
 import fs from "fs";
+import { SITE_CONFIG } from "@/constants/site";
 
 export async function POST(req: Request) {
   try {
@@ -67,13 +68,13 @@ export async function POST(req: Request) {
     });
 
     // Configure email settings
-    const senderEmail = process.env.EMAIL || "studiodavikah@gmail.com";
-    const adminRecipient = process.env.ADMIN_EMAIL || process.env.EMAIL || "studiodavikah@gmail.com";
+    const senderEmail = process.env.EMAIL || SITE_CONFIG.contact.email;
+    const adminRecipient = process.env.ADMIN_EMAIL || process.env.EMAIL || SITE_CONFIG.contact.email;
     const appPassword = process.env.APP_PASS ? process.env.APP_PASS.replace(/\s+/g, "") : "";
 
     // Determine full resume URL and attachments
     const isDataUrl = resumeUrl ? resumeUrl.startsWith("data:") : false;
-    const host = req.headers.get("host") || "studiodaivikah.com";
+    const host = req.headers.get("host") || SITE_CONFIG.url.replace("https://", "");
     const protocol = req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
     const fullResumeUrl = resumeUrl && !isDataUrl
       ? resumeUrl.startsWith("http")
@@ -277,8 +278,8 @@ export async function POST(req: Request) {
               <p style="margin: 0; font-size: 13px; color: #64748b;">Chennai, Tamil Nadu</p>
             </div>
             <div class="footer">
-              &copy; ${new Date().getFullYear()} Studio Daivikah. All rights reserved.<br />
-              <a href="https://studiodaivikah.com" style="color: #0284c7; text-decoration: none;">www.studiodaivikah.com</a>
+              &copy; ${new Date().getFullYear()} ${SITE_CONFIG.name}. All rights reserved.<br />
+              <a href="${SITE_CONFIG.url}" style="color: #0284c7; text-decoration: none;">www.studiodaivikah.com</a>
             </div>
           </div>
         </body>

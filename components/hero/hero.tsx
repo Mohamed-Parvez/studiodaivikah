@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SOCIAL_LINKS } from "@/constants/site";
 
 const Hero = () => {
   return (
@@ -29,74 +30,24 @@ const Hero = () => {
         <div className="flex justify-end gap-3">
           <div className="flex items-center gap-3">
             <p className="text-white text-xs sm:text-sm font-medium tracking-wider">FOLLOW US</p>
-            <a
-              target="_blank"
-              href={"https://www.linkedin.com/company/studio-daivikah/"}
-              rel="noopener noreferrer"
-              className="bg-white/15 backdrop-blur-md border border-white/40 p-2 rounded-full hover:bg-white/30 transition-all duration-300"
-            >
-              <Image
-                height={16}
-                width={16}
-                alt="linkedin"
-                src={"/icons/linkedin_filled.svg"}
-              />
-            </a>
-            <a
-              target="_blank"
-              href={
-                "https://www.instagram.com/studio.daivikah?igsh=NHFnbjJ2cmpxYXRh&utm_source=qr"
-              }
-              rel="noopener noreferrer"
-              className="bg-white/15 backdrop-blur-md border border-white/40 p-2 rounded-full hover:bg-white/30 transition-all duration-300"
-            >
-              <Image
-                height={16}
-                width={16}
-                alt="instagram"
-                src={"/icons/instagram_filled.svg"}
-              />
-            </a>
-            <a
-              href="https://wa.me/917550237036?text=Hello%20Studio%20Daivikah"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white/15 backdrop-blur-md border border-white/40 p-2 rounded-full hover:bg-white/30 transition-all duration-300"
-            >
-              <Image
-                height={16}
-                width={16}
-                alt="whatsapp"
-                src={"/icons/whatsapp_filled.svg"}
-              />
-            </a>
-            <a
-              href="https://www.facebook.com/share/15spjwC4w9/?mibextid=wwXIfr"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white/15 backdrop-blur-md border border-white/40 p-2 rounded-full hover:bg-white/30 transition-all duration-300"
-            >
-              <Image
-                height={16}
-                width={16}
-                alt="facebook"
-                src={"/icons/facebook_filled.svg"}
-              />
-            </a>
-            <a
-              href="https://www.youtube.com/@StudioDaivikah"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white/15 backdrop-blur-md border border-white/40 p-2 rounded-full hover:bg-white/30 transition-all duration-300"
-              title="YouTube"
-            >
-              <Image
-                height={16}
-                width={16}
-                alt="youtube"
-                src={"/icons/youtube_filled.svg"}
-              />
-            </a>
+            {SOCIAL_LINKS.map((item) => (
+              <a
+                key={item.key}
+                target="_blank"
+                href={item.href}
+                rel="noopener noreferrer"
+                title={item.label}
+                aria-label={item.label}
+                className="bg-white/15 backdrop-blur-md border border-white/40 p-2 rounded-full hover:bg-white/30 transition-all duration-300"
+              >
+                <Image
+                  height={16}
+                  width={16}
+                  alt={item.label}
+                  src={item.icon}
+                />
+              </a>
+            ))}
           </div>
         </div>
       </div>

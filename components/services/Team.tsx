@@ -2,15 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { X } from "lucide-react";
-
-type TeamMember = {
-  id: string;
-  image: string;
-  name?: string;
-  role?: string;
-  description?: string | null;
-  createdAt: string;
-};
+import type { TeamMember } from "@/types";
 
 const Team = () => {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);

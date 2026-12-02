@@ -5,18 +5,7 @@ import Footer from "@/components/footer/footer";
 import Navbar from "@/components/nav/navbar";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-
-type Project = {
-  id: string;
-  title: string;
-  image: string;
-  createdAt: string;
-  blog?: {
-    id: string;
-    paragraphs: string[];
-    images: string[];
-  };
-};
+import type { BlogProject as Project } from "@/types";
 
 const BlogContent = () => {
   const [allProjects, setAllProjects] = useState<Project[]>([]);

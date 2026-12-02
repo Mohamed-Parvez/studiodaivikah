@@ -1,53 +1,38 @@
 import type { Metadata } from "next";
 import CareersContent from "@/components/careers/careersContent";
+import { SITE_CONFIG } from "@/constants/site";
+import { createBreadcrumbJsonLd, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+
+const careersDescription =
+  "Join Studio Daivikah. Explore career opportunities, internships, and job openings in architecture, interior design, 3D visualization, and sustainable spatial design.";
 
 export const metadata: Metadata = {
-  title: "Careers | Studio Daivikah",
-  description:
-    "Join Studio Daivikah. Explore career opportunities, internships, and job openings in architecture, interior design, 3D visualization, and sustainable spatial design.",
+  title: `Careers | ${SITE_CONFIG.name}`,
+  description: careersDescription,
   alternates: {
     canonical: "/careers",
   },
   openGraph: {
-    title: "Careers | Studio Daivikah",
-    description:
-      "Join Studio Daivikah. Explore career opportunities, internships, and job openings in architecture, interior design, 3D visualization, and sustainable spatial design.",
-    url: "https://studiodaivikah.com/careers",
+    title: `Careers | ${SITE_CONFIG.name}`,
+    description: careersDescription,
+    url: `${SITE_CONFIG.url}/careers`,
   },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Studio Daivikah Careers",
-  url: "https://studiodaivikah.com/careers",
+  name: `${SITE_CONFIG.name} Careers`,
+  url: `${SITE_CONFIG.url}/careers`,
   description:
     "Career opportunities, internships, and job vacancies at Studio Daivikah.",
-  publisher: {
-    "@type": "ArchitecturalStudio",
-    name: "Studio Daivikah",
-    url: "https://studiodaivikah.com",
-  },
+  publisher: STUDIO_PUBLISHER_JSON_LD,
 };
 
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://studiodaivikah.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Careers",
-      item: "https://studiodaivikah.com/careers",
-    },
-  ],
-};
+const breadcrumbJsonLd = createBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Careers", path: "/careers" },
+]);
 
 export default function CareersPage() {
   return (

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { SITE_CONFIG } from "@/constants/site";
 
 export async function POST(req: Request) {
   const { email, message, name } = await req.json();
@@ -93,7 +94,7 @@ export async function POST(req: Request) {
             <p>Best regards,</p>
             <p>Studio daivikah Team</p>
 
-            <a href="https://studiodaivikah.com" class="btn">Visit Our Website</a>
+            <a href="${SITE_CONFIG.url}" class="btn">Visit Our Website</a>
         </div>
 
         <div class="footer">
@@ -200,7 +201,7 @@ export async function POST(req: Request) {
 
             <p>Please respond to this inquiry promptly to maintain excellent customer service.</p>
 
-            <a href="https://studiodaivikah.com" class="btn">Visit Website</a>
+            <a href="${SITE_CONFIG.url}" class="btn">Visit Website</a>
         </div>
 
         <div class="footer">

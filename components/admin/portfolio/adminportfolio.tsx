@@ -4,36 +4,15 @@
 import React, { useState, useEffect } from "react";
 import { Upload, Plus, Edit, Trash2, Save, X, FileText, Eye, EyeOff, Image as ImageIcon, Crop, ArrowLeft, ArrowRight } from "lucide-react";
 import ImageCropperModal from "../ImageCropperModal";
-
-type Project = {
-  id: string;
-  type: string;
-  title: string;
-  image: string;
-  isHidden?: boolean;
-  createdAt: string;
-  blog?: BlogContent;
-};
-
-type BlogContent = {
-  id: string;
-  projectId: string;
-  paragraphs: string[];
-  images: string[];
-  createdAt: string;
-  updatedAt: string;
-};
-
-type FormDataType = {
-  type: string;
-  title: string;
-  image: string;
-};
-
-type BlogFormData = {
-  paragraphs: string[];
-  images: string[];
-};
+import { CLOUDINARY_PRESETS } from "@/constants/cloudinary";
+import { PORTFOLIO_PROJECT_TYPES } from "@/constants/portfolio";
+import { loadCloudinaryWidgetScript, openCloudinaryUploadWidget } from "@/lib/cloudinaryWidget";
+import type {
+  BlogContent,
+  PortfolioFormData as FormDataType,
+  PortfolioProject as Project,
+  RichContentFormData as BlogFormData,
+} from "@/types";
 
 const PortfolioManager: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -80,22 +59,11 @@ const PortfolioManager: React.FC = () => {
     });
   };
 
-  const projectTypes = [
-    "architecture",
-    "interior design",
-    "visualization",
-    "project management",
-    "sustainability",
-    "ongoing",
-    "completed",
-  ];
+  const projectTypes = PORTFOLIO_PROJECT_TYPES;
 
   // Load Cloudinary widget script
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://widget.cloudinary.com/v2.0/global/all.js";
-    script.async = true;
-    document.body.appendChild(script);
+    loadCloudinaryWidgetScript();
   }, []);
 
   // Fetch projects with blog content
@@ -390,24 +358,10 @@ const PortfolioManager: React.FC = () => {
     }));
   };
 
-  // Define a minimal Cloudinary type for TypeScript
-  type Cloudinary = {
-    createUploadWidget: (
-      options: Record<string, unknown>,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      callback: (error: unknown, result: any) => void
-    ) => { open: () => void };
-  };
-
   const openCloudinaryWidget = (isForBlog = false) => {
-    const cloudinary = (window as { cloudinary?: Cloudinary }).cloudinary;
-    if (!cloudinary) return;
-
-    const widget = cloudinary.createUploadWidget(
+    openCloudinaryUploadWidget(
       {
-        cloudName: "dbe4dwnzf",
-        uploadPreset: "mpd_portfolio",
-        sources: ["local", "url", "camera"],
+        ...CLOUDINARY_PRESETS.portfolio,
         multiple: false,
         cropping: !isForBlog,
         croppingAspectRatio: 1.777,
@@ -415,25 +369,20 @@ const PortfolioManager: React.FC = () => {
         maxFileSize: 5000000,
         clientAllowedFormats: ["jpg", "jpeg", "png"],
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (error: unknown, result: any) => {
-        if (!error && result.event === "success") {
-          if (isForBlog) {
-            setBlogFormData(prev => ({
-              ...prev,
-              images: [...prev.images, result.info.secure_url]
-            }));
-          } else {
-            setFormData(prev => ({
-              ...prev,
-              image: result.info.secure_url,
-            }));
-          }
+      (secureUrl) => {
+        if (isForBlog) {
+          setBlogFormData(prev => ({
+            ...prev,
+            images: [...prev.images, secureUrl]
+          }));
+        } else {
+          setFormData(prev => ({
+            ...prev,
+            image: secureUrl,
+          }));
         }
       }
     );
-
-    widget.open();
   };
 
   return (

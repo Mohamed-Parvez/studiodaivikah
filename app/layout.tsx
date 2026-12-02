@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { Jost } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import {
+  SITE_CONFIG,
+  SITE_NAVIGATION_SCHEMA_ITEMS,
+  SOCIAL_SAME_AS,
+} from "@/constants/site";
 import "./globals.css";
 
 const jost = Jost({
@@ -9,31 +14,16 @@ const jost = Jost({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://studiodaivikah.com"),
+  metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
-    template: "%s | Studio Daivikah",
+    default: SITE_CONFIG.title,
+    template: `%s | ${SITE_CONFIG.name}`,
   },
-  description:
-    "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
-  keywords: [
-    "Studio Daivikah",
-    "Architectural Design",
-    "Interior Design",
-    "3D Visualization",
-    "3D Modeling",
-    "Urban Planning",
-    "Project Management",
-    "Sustainable Architecture",
-    "Chennai Architect",
-    "Architecture Studio India",
-    "Turnkey Construction",
-    "Residential Architecture",
-    "Commercial Design",
-  ],
-  authors: [{ name: "Studio Daivikah", url: "https://studiodaivikah.com" }],
-  creator: "Studio Daivikah",
-  publisher: "Studio Daivikah",
+  description: SITE_CONFIG.description,
+  keywords: [...SITE_CONFIG.keywords],
+  authors: [{ name: SITE_CONFIG.name, url: SITE_CONFIG.url }],
+  creator: SITE_CONFIG.name,
+  publisher: SITE_CONFIG.name,
   formatDetection: {
     email: false,
     address: false,
@@ -61,21 +51,20 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
-    description:
-      "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
-    url: "https://studiodaivikah.com",
-    siteName: "Studio Daivikah",
+    title: SITE_CONFIG.title,
+    description: SITE_CONFIG.description,
+    url: SITE_CONFIG.url,
+    siteName: SITE_CONFIG.name,
     images: [
       {
-        url: "https://studiodaivikah.com/images/og-share.png",
+        url: SITE_CONFIG.images.ogShare,
         width: 1200,
         height: 630,
         alt: "Studio Daivikah Architecture Logo Preview",
         type: "image/png",
       },
       {
-        url: "https://studiodaivikah.com/images/preview.png",
+        url: SITE_CONFIG.images.preview,
         width: 1200,
         height: 630,
         alt: "Studio Daivikah Logo Preview",
@@ -87,14 +76,13 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Architecture and Interior Design firm | Studio Daivikah | Chennai",
-    description:
-      "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
-    images: ["https://studiodaivikah.com/images/og-share.png"],
+    title: SITE_CONFIG.title,
+    description: SITE_CONFIG.description,
+    images: [SITE_CONFIG.images.ogShare],
   },
   other: {
-    "og:image": "https://studiodaivikah.com/images/og-share.png",
-    "og:image:secure_url": "https://studiodaivikah.com/images/og-share.png",
+    "og:image": SITE_CONFIG.images.ogShare,
+    "og:image:secure_url": SITE_CONFIG.images.ogShare,
     "og:image:type": "image/png",
     "og:image:width": "1200",
     "og:image:height": "630",
@@ -106,91 +94,50 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://studiodaivikah.com/#website",
-      url: "https://studiodaivikah.com",
-      name: "Studio Daivikah",
-      alternateName: [
-        "Studio Daivikah Architecture",
-        "SDH",
-        "Studio Daivikah Chennai",
-      ],
-      description:
-        "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
+      "@id": `${SITE_CONFIG.url}/#website`,
+      url: SITE_CONFIG.url,
+      name: SITE_CONFIG.name,
+      alternateName: [...SITE_CONFIG.alternateNames],
+      description: SITE_CONFIG.description,
       publisher: {
-        "@id": "https://studiodaivikah.com/#organization",
+        "@id": `${SITE_CONFIG.url}/#organization`,
       },
     },
     {
       "@type": "ArchitecturalStudio",
-      "@id": "https://studiodaivikah.com/#organization",
-      name: "Studio Daivikah",
-      url: "https://studiodaivikah.com",
+      "@id": `${SITE_CONFIG.url}/#organization`,
+      name: SITE_CONFIG.name,
+      url: SITE_CONFIG.url,
       logo: {
         "@type": "ImageObject",
-        url: "https://studiodaivikah.com/images/logo.png",
+        url: SITE_CONFIG.images.logo,
       },
-      image: "https://studiodaivikah.com/images/preview.png",
-      description:
-        "Studio Daivikah is an architecture and design firm based in Chennai, India. Founded in 2022, the studio has a growing portfolio of projects in the residential, institutional and commercial sectors.",
+      image: SITE_CONFIG.images.preview,
+      description: SITE_CONFIG.description,
       address: {
         "@type": "PostalAddress",
-        streetAddress: "36, Surapet main road, Puthagaram",
-        addressLocality: "Chennai",
-        addressRegion: "Tamil Nadu",
-        postalCode: "600099",
-        addressCountry: "IN",
+        streetAddress: SITE_CONFIG.address.streetAddress,
+        addressLocality: SITE_CONFIG.address.locality,
+        addressRegion: SITE_CONFIG.address.region,
+        postalCode: SITE_CONFIG.address.postalCode,
+        addressCountry: SITE_CONFIG.address.country,
       },
       contactPoint: {
         "@type": "ContactPoint",
-        telephone: "+91-7550237036",
+        telephone: SITE_CONFIG.contact.phoneInternational,
         contactType: "customer service",
-        email: "studiodavikah@gmail.com",
+        email: SITE_CONFIG.contact.email,
       },
-      sameAs: [
-        "https://www.linkedin.com/company/studio-daivikah/",
-        "https://www.instagram.com/studio.daivikah",
-        "https://www.facebook.com/share/15spjwC4w9/",
-        "https://www.youtube.com/@StudioDaivikah",
-      ],
+      sameAs: SOCIAL_SAME_AS,
     },
     {
       "@type": "ItemList",
-      "@id": "https://studiodaivikah.com/#sitenavigation",
+      "@id": `${SITE_CONFIG.url}/#sitenavigation`,
       name: "Primary Navigation",
-      itemListElement: [
-        {
-          "@type": "SiteNavigationElement",
-          position: 1,
-          name: "About",
-          description:
-            "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.",
-          url: "https://studiodaivikah.com/about",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: 2,
-          name: "Services",
-          description:
-            "Architectural design, interior architecture, 3D visualization, and turnkey project management.",
-          url: "https://studiodaivikah.com/services",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: 3,
-          name: "Portfolio",
-          description:
-            "Explore curated residential, commercial, and interior architecture projects.",
-          url: "https://studiodaivikah.com/portfolio",
-        },
-        {
-          "@type": "SiteNavigationElement",
-          position: 4,
-          name: "Contact",
-          description:
-            "Get in touch with Studio Daivikah to request an architectural consultation or inquire about services.",
-          url: "https://studiodaivikah.com/contact",
-        },
-      ],
+      itemListElement: SITE_NAVIGATION_SCHEMA_ITEMS.map((item) => ({
+        "@type": "SiteNavigationElement",
+        ...item,
+      })),
     },
   ],
 };
@@ -204,8 +151,8 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="preload" as="image" href="/images/herobg.webp" type="image/webp" fetchPriority="high" />
-        <meta property="og:image" content="https://studiodaivikah.com/images/og-share.png" />
-        <meta property="og:image:secure_url" content="https://studiodaivikah.com/images/og-share.png" />
+        <meta property="og:image" content={SITE_CONFIG.images.ogShare} />
+        <meta property="og:image:secure_url" content={SITE_CONFIG.images.ogShare} />
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
