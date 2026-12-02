@@ -4,20 +4,25 @@
 import Footer from "@/components/footer/footer";
 import Navbar from "@/components/nav/navbar";
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { PORTFOLIO_FILTER_BUTTONS } from "@/constants/portfolio";
 import type { PortfolioProject as Project } from "@/types";
 
 const PortfolioButtons = PORTFOLIO_FILTER_BUTTONS;
 
-const PortfolioContent = () => {
+interface PortfolioContentProps {
+  initialProjects?: Project[];
+}
+
+const PortfolioContent: React.FC<PortfolioContentProps> = ({
+  initialProjects = [],
+}) => {
   const [selectedBtn, setSelectedBtn] = useState<number>(1);
   const [itemName, setItemName] = useState<string>("ALL");
-  const [allProjects, setAllProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
+  const [allProjects, setAllProjects] = useState<Project[]>(initialProjects);
+  const [loading, setLoading] = useState(initialProjects.length === 0);
 
-  // Fetch all projects once
+  // Fetch all projects if not hydrated via SSR (or keep fresh)
   useEffect(() => {
     const fetchProjects = async () => {
       try {
@@ -25,19 +30,21 @@ const PortfolioContent = () => {
         if (res.ok) {
           const data = await res.json();
           setAllProjects(Array.isArray(data?.projects) ? data.projects : []);
-        } else {
+        } else if (initialProjects.length === 0) {
           setAllProjects([]);
         }
       } catch (error) {
         console.error("Failed to fetch projects:", error);
-        setAllProjects([]);
+        if (initialProjects.length === 0) {
+          setAllProjects([]);
+        }
       } finally {
         setLoading(false);
       }
     };
 
     fetchProjects();
-  }, []);
+  }, [initialProjects.length]);
 
   // Filter projects client-side
   const getFilteredProjects = () => {
@@ -46,11 +53,6 @@ const PortfolioContent = () => {
     return allProjects.filter(
       (project) => project.type?.toLowerCase() === itemName.toLowerCase()
     );
-  };
-
-  // Handle project click
-  const handleProjectClick = (projectId: string) => {
-    router.push(`/portfolio/${projectId}`);
   };
 
   const filteredProjects = getFilteredProjects();
@@ -102,9 +104,9 @@ const PortfolioContent = () => {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredProjects.map((project) => (
-              <div
+              <Link
                 key={project.id}
-                onClick={() => handleProjectClick(project.id)}
+                href={`/portfolio/${project.id}`}
                 className="group cursor-pointer bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col"
               >
                 <div className="relative overflow-hidden h-[280px] w-full bg-gray-100">
@@ -133,7 +135,7 @@ const PortfolioContent = () => {
                     </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
