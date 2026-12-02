@@ -28,23 +28,10 @@ import {
   FileText,
   Trash2,
 } from "lucide-react";
+import { DEFAULT_APPLICANT_EXPERIENCE } from "@/constants/careers";
+import type { CareerApplicationFormData, JobItem } from "@/types";
 
-export interface Job {
-  id: string;
-  title: string;
-  department: string;
-  location: string;
-  jobType: string;
-  experience: string;
-  salary?: string | null;
-  description: string;
-  responsibilities: string[];
-  requirements: string[];
-  benefits: string[];
-  isOpen: boolean;
-  isHidden: boolean;
-  createdAt: string;
-}
+export type Job = JobItem;
 
 export default function CareersContent() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -63,11 +50,11 @@ export default function CareersContent() {
   const [applyingJob, setApplyingJob] = useState<Job | null>(null);
 
   // Form State
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<CareerApplicationFormData>({
     name: "",
     email: "",
     phone: "",
-    experience: "0-1 Years",
+    experience: DEFAULT_APPLICANT_EXPERIENCE,
     portfolioUrl: "",
     resumeUrl: "",
     message: "",
@@ -196,7 +183,7 @@ export default function CareersContent() {
       name: "",
       email: "",
       phone: "",
-      experience: job.experience || "0-1 Years",
+      experience: job.experience || DEFAULT_APPLICANT_EXPERIENCE,
       portfolioUrl: "",
       resumeUrl: "",
       message: "",

@@ -7,16 +7,9 @@
 import React, { useState, useEffect } from "react";
 import { Upload, Plus, Edit, Trash2, Save, X, Crop, Eye, EyeOff } from "lucide-react";
 import ImageCropperModal from "../ImageCropperModal";
-
-type TeamMember = {
-  id: string;
-  image: string;
-  name?: string;
-  role?: string;
-  description?: string | null;
-  isHidden?: boolean;
-  createdAt: string;
-};
+import { CLOUDINARY_PRESETS } from "@/constants/cloudinary";
+import { loadCloudinaryWidgetScript, openCloudinaryUploadWidget } from "@/lib/cloudinaryWidget";
+import type { TeamMember } from "@/types";
 
 const AdminTeam: React.FC = () => {
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
@@ -47,10 +40,7 @@ const AdminTeam: React.FC = () => {
 
   // Load Cloudinary widget script
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://widget.cloudinary.com/v2.0/global/all.js";
-    script.async = true;
-    document.body.appendChild(script);
+    loadCloudinaryWidgetScript();
   }, []);
 
   // Fetch team members
@@ -246,23 +236,10 @@ const AdminTeam: React.FC = () => {
     setDescription("");
   };
 
-  // Define a minimal Cloudinary type for TypeScript
-  type Cloudinary = {
-    createUploadWidget: (
-      options: Record<string, unknown>,
-      callback: (error: unknown, result: any) => void
-    ) => { open: () => void };
-  };
-
   const openCloudinaryWidget = () => {
-    const cloudinary = (window as { cloudinary?: Cloudinary }).cloudinary;
-    if (!cloudinary) return;
-
-    const widget = cloudinary.createUploadWidget(
+    openCloudinaryUploadWidget(
       {
-        cloudName: "dbe4dwnzf",
-        uploadPreset: "mpd_portfolio",
-        sources: ["local", "url", "camera"],
+        ...CLOUDINARY_PRESETS.portfolio,
         multiple: false,
         cropping: true,
         croppingAspectRatio: 0.75,
@@ -270,14 +247,10 @@ const AdminTeam: React.FC = () => {
         maxFileSize: 10000000,
         clientAllowedFormats: ["jpg", "jpeg", "png", "webp"],
       },
-      (error: unknown, result: any) => {
-        if (!error && result.event === "success") {
-          setSelectedImage(result.info.secure_url);
-        }
+      (secureUrl) => {
+        setSelectedImage(secureUrl);
       }
     );
-
-    widget.open();
   };
 
   return (

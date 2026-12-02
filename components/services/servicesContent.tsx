@@ -7,6 +7,12 @@ import Team from "@/components/services/Team";
 import Image from "next/image";
 import React, { useState } from "react";
 import { staticImages } from "@/lib/staticImages";
+import {
+  ADDITIONAL_SERVICES,
+  DESIGN_SERVICES,
+  PRIMARY_SERVICES,
+} from "@/constants/services";
+import type { ServiceItem as Service } from "@/types";
 
 type Service = {
   id: string;
@@ -52,6 +58,9 @@ const ServicesContent: React.FC = () => {
         "We provide comprehensive urban planning solutions that consider environmental impact, community needs, and sustainable development practices to create livable and thriving urban spaces.",
     },
   ];
+  const services = PRIMARY_SERVICES;
+  const additionalServices = ADDITIONAL_SERVICES;
+  const designServices = DESIGN_SERVICES;
 
   const additionalServices: Service[] = [
     {

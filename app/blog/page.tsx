@@ -1,52 +1,38 @@
 import type { Metadata } from "next";
 import BlogContent from "@/components/blog/blogContent";
+import { SITE_CONFIG } from "@/constants/site";
+import { createBreadcrumbJsonLd, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+
+const blogDescription =
+  "Read the latest architectural insights, design trends, interior inspirations, and project stories from Studio Daivikah.";
 
 export const metadata: Metadata = {
   title: "Architectural Articles & Design Blog",
-  description:
-    "Read the latest architectural insights, design trends, interior inspirations, and project stories from Studio Daivikah.",
+  description: blogDescription,
   alternates: {
     canonical: "/blog",
   },
   openGraph: {
-    title: "Architectural Articles & Design Blog | Studio Daivikah",
-    description:
-      "Read the latest architectural insights, design trends, interior inspirations, and project stories from Studio Daivikah.",
-    url: "https://studiodaivikah.com/blog",
+    title: `Architectural Articles & Design Blog | ${SITE_CONFIG.name}`,
+    description: blogDescription,
+    url: `${SITE_CONFIG.url}/blog`,
   },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Blog",
-  name: "Studio Daivikah Blog",
-  url: "https://studiodaivikah.com/blog",
-  description: "Architectural design insights, project stories, and spatial design trends.",
-  publisher: {
-    "@type": "ArchitecturalStudio",
-    name: "Studio Daivikah",
-    url: "https://studiodaivikah.com",
-  },
+  name: `${SITE_CONFIG.name} Blog`,
+  url: `${SITE_CONFIG.url}/blog`,
+  description:
+    "Architectural design insights, project stories, and spatial design trends.",
+  publisher: STUDIO_PUBLISHER_JSON_LD,
 };
 
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://studiodaivikah.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Blog",
-      item: "https://studiodaivikah.com/blog",
-    },
-  ],
-};
+const breadcrumbJsonLd = createBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Blog", path: "/blog" },
+]);
 
 export default function BlogPage() {
   return (

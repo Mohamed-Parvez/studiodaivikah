@@ -6,23 +6,14 @@
 import React, { useState, useEffect } from "react";
 import { Upload, Plus, Edit, Trash2, Save, X, ExternalLink, Crop, Eye, EyeOff } from "lucide-react";
 import ImageCropperModal from "../ImageCropperModal";
+import { CLOUDINARY_PRESETS } from "@/constants/cloudinary";
+import { loadCloudinaryWidgetScript, openCloudinaryUploadWidget } from "@/lib/cloudinaryWidget";
+import type {
+  PublicationFormData as FormDataType,
+  PublicationItem,
+} from "@/types";
 
-export type PublicationItem = {
-  id: string;
-  title: string;
-  description: string;
-  link: string;
-  image?: string | null;
-  isHidden?: boolean;
-  createdAt: string;
-};
-
-type FormDataType = {
-  title: string;
-  description: string;
-  link: string;
-  image: string;
-};
+export type { PublicationItem };
 
 const AdminPublications: React.FC = () => {
   const [publications, setPublications] = useState<PublicationItem[]>([]);
@@ -55,10 +46,7 @@ const AdminPublications: React.FC = () => {
   });
 
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://widget.cloudinary.com/v2.0/global/all.js";
-    script.async = true;
-    document.body.appendChild(script);
+    loadCloudinaryWidgetScript();
   }, []);
 
   const fetchPublications = async () => {
@@ -194,38 +182,22 @@ const AdminPublications: React.FC = () => {
     setFormData({ title: "", description: "", link: "", image: "" });
   };
 
-  type Cloudinary = {
-    createUploadWidget: (
-      options: Record<string, unknown>,
-      callback: (error: unknown, result: any) => void
-    ) => { open: () => void };
-  };
-
   const openCloudinaryWidget = () => {
-    const cloudinary = (window as { cloudinary?: Cloudinary }).cloudinary;
-    if (!cloudinary) return;
-
-    const widget = cloudinary.createUploadWidget(
+    openCloudinaryUploadWidget(
       {
-        cloudName: "dbe4dwnzf",
-        uploadPreset: "mpd_portfolio",
-        sources: ["local", "url", "camera"],
+        ...CLOUDINARY_PRESETS.portfolio,
         multiple: false,
         folder: "publications",
         maxFileSize: 5000000,
         clientAllowedFormats: ["jpg", "jpeg", "png", "webp"],
       },
-      (error: unknown, result: any) => {
-        if (!error && result.event === "success") {
-          setFormData((prev) => ({
-            ...prev,
-            image: result.info.secure_url,
-          }));
-        }
+      (secureUrl) => {
+        setFormData((prev) => ({
+          ...prev,
+          image: secureUrl,
+        }));
       }
     );
-
-    widget.open();
   };
 
   return (

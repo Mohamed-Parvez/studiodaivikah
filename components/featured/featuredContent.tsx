@@ -3,14 +3,7 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Footer from "@/components/footer/footer";
 import Navbar from "@/components/nav/navbar";
-
-type NewsItem = {
-  id: string;
-  src: string;
-  title: string;
-  image: string;
-  createdAt: string;
-};
+import type { NewsItem } from "@/types";
 
 const FeaturedContent = () => {
   const [news, setNews] = useState<NewsItem[]>([]);

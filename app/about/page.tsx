@@ -7,40 +7,29 @@ import Showcase from "@/components/about/showcase";
 import Navbar from "@/components/nav/navbar";
 import type { Metadata } from "next";
 import { staticImages } from "@/lib/staticImages";
+import { SITE_CONFIG } from "@/constants/site";
+import { createBreadcrumbJsonLd } from "@/lib/seo";
+
+const aboutDescription =
+  "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.";
 
 export const metadata: Metadata = {
   title: "About Us | Architecture & Interior Design Firm | Chennai",
-  description:
-    "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.",
+  description: aboutDescription,
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Us | Architecture & Interior Design Firm | Chennai | Studio Daivikah",
-    description:
-      "Studio Daivikah is a multidisciplinary architectural firm specializing in residential, commercial, sustainable design and renovation projects.",
-    url: "https://studiodaivikah.com/about",
+    title: `About Us | Architecture & Interior Design Firm | Chennai | ${SITE_CONFIG.name}`,
+    description: aboutDescription,
+    url: `${SITE_CONFIG.url}/about`,
   },
 };
 
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://studiodaivikah.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "About Us",
-      item: "https://studiodaivikah.com/about",
-    },
-  ],
-};
+const breadcrumbJsonLd = createBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "About Us", path: "/about" },
+]);
 
 const page = () => {
   return (

@@ -4,6 +4,7 @@ import Image from "next/image";
 import React from "react";
 import { Wrench, Mail, Phone, MapPin, ArrowRight } from "lucide-react";
 import { staticImages } from "@/lib/staticImages";
+import { SITE_CONFIG, SOCIAL_LINKS } from "@/constants/site";
 
 export default function MaintenanceView() {
   return (
@@ -104,7 +105,7 @@ export default function MaintenanceView() {
         {/* Responsive Interactive Action Buttons */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full max-w-lg mb-10 sm:mb-12 px-2">
           <a
-            href="https://wa.me/917550237036?text=Hello%20Studio%20Daivikah%2C%20I%20saw%20the%20website%20is%20under%20maintenance"
+            href={SITE_CONFIG.contact.whatsappMaintenanceHref}
             target="_blank"
             rel="noopener noreferrer"
             className="relative z-30 w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 hover:from-amber-400 hover:to-amber-300 text-black font-bold text-sm sm:text-base tracking-wide shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40 active:scale-[0.97] touch-manipulation transition-all duration-200 cursor-pointer min-h-[50px]"
@@ -121,7 +122,7 @@ export default function MaintenanceView() {
           </a>
 
           <a
-            href="mailto:studiodavikah@gmail.com"
+            href={`mailto:${SITE_CONFIG.contact.email}`}
             className="relative z-30 w-full sm:w-auto flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/30 border border-white/15 text-white font-semibold text-sm sm:text-base tracking-wide backdrop-blur-md active:scale-[0.97] touch-manipulation transition-all duration-200 cursor-pointer min-h-[50px]"
           >
             <Mail className="w-4 h-4 text-amber-400 shrink-0" />
@@ -138,7 +139,7 @@ export default function MaintenanceView() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 text-left">
             {/* Direct Call */}
             <a 
-              href="tel:+917550237036"
+              href={SITE_CONFIG.contact.phoneHref}
               className="flex items-start gap-3.5 p-3 rounded-xl hover:bg-white/5 active:bg-white/10 transition-colors group cursor-pointer"
             >
               <div className="p-2.5 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400/50 transition-colors shrink-0">
@@ -147,14 +148,14 @@ export default function MaintenanceView() {
               <div className="flex flex-col min-w-0">
                 <span className="text-[10px] sm:text-xs font-medium text-gray-400 uppercase tracking-wider">Phone</span>
                 <span className="text-sm font-semibold text-white group-hover:text-amber-300 transition-colors truncate">
-                  +91 75502 37036
+                  {SITE_CONFIG.contact.phoneDisplay}
                 </span>
               </div>
             </a>
 
             {/* Email */}
             <a 
-              href="mailto:studiodavikah@gmail.com"
+              href={`mailto:${SITE_CONFIG.contact.email}`}
               className="flex items-start gap-3.5 p-3 rounded-xl hover:bg-white/5 active:bg-white/10 transition-colors group cursor-pointer"
             >
               <div className="p-2.5 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400/50 transition-colors shrink-0">
@@ -163,7 +164,7 @@ export default function MaintenanceView() {
               <div className="flex flex-col min-w-0">
                 <span className="text-[10px] sm:text-xs font-medium text-gray-400 uppercase tracking-wider">Email</span>
                 <span className="text-sm font-semibold text-white truncate group-hover:text-amber-300 transition-colors">
-                  studiodavikah@gmail.com
+                  {SITE_CONFIG.contact.email}
                 </span>
               </div>
             </a>
@@ -176,7 +177,7 @@ export default function MaintenanceView() {
               <div className="flex flex-col min-w-0">
                 <span className="text-[10px] sm:text-xs font-medium text-gray-400 uppercase tracking-wider">Location</span>
                 <span className="text-xs font-medium text-gray-300 leading-snug">
-                  Surapet Main Rd, Chennai, TN
+                  {SITE_CONFIG.address.shortDisplay}
                 </span>
               </div>
             </div>
@@ -188,51 +189,18 @@ export default function MaintenanceView() {
               Follow Us For Updates
             </span>
             <div className="flex items-center gap-3">
-              <a
-                href="https://www.linkedin.com/company/studio-daivikah/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="p-2.5 rounded-full bg-white/5 hover:bg-white/15 active:bg-white/25 border border-white/10 hover:border-amber-400/50 transition-all duration-300 cursor-pointer"
-              >
-                <Image src="/icons/linkedin_filled.svg" alt="LinkedIn" width={16} height={16} className="w-4 h-4 shrink-0" />
-              </a>
-              <a
-                href="https://www.instagram.com/studio.daivikah?igsh=NHFnbjJ2cmpxYXRh&utm_source=qr"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="p-2.5 rounded-full bg-white/5 hover:bg-white/15 active:bg-white/25 border border-white/10 hover:border-amber-400/50 transition-all duration-300 cursor-pointer"
-              >
-                <Image src="/icons/instagram_filled.svg" alt="Instagram" width={16} height={16} className="w-4 h-4 shrink-0" />
-              </a>
-              <a
-                href="https://wa.me/917550237036?text=Hello%20Studio%20Daivikah"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="WhatsApp"
-                className="p-2.5 rounded-full bg-white/5 hover:bg-white/15 active:bg-white/25 border border-white/10 hover:border-amber-400/50 transition-all duration-300 cursor-pointer"
-              >
-                <Image src="/icons/whatsapp_filled.svg" alt="WhatsApp" width={16} height={16} className="w-4 h-4 shrink-0" />
-              </a>
-              <a
-                href="https://www.facebook.com/share/15spjwC4w9/?mibextid=wwXIfr"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="p-2.5 rounded-full bg-white/5 hover:bg-white/15 active:bg-white/25 border border-white/10 hover:border-amber-400/50 transition-all duration-300 cursor-pointer"
-              >
-                <Image src="/icons/facebook_filled.svg" alt="Facebook" width={16} height={16} className="w-4 h-4 shrink-0" />
-              </a>
-              <a
-                href="https://www.youtube.com/@StudioDaivikah"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="p-2.5 rounded-full bg-white/5 hover:bg-white/15 active:bg-white/25 border border-white/10 hover:border-amber-400/50 transition-all duration-300 cursor-pointer"
-              >
-                <Image src="/icons/youtube_filled.svg" alt="YouTube" width={16} height={16} className="w-4 h-4 shrink-0" />
-              </a>
+              {SOCIAL_LINKS.map((item) => (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  className="p-2.5 rounded-full bg-white/5 hover:bg-white/15 active:bg-white/25 border border-white/10 hover:border-amber-400/50 transition-all duration-300 cursor-pointer"
+                >
+                  <Image src={item.icon} alt={item.label} width={16} height={16} className="w-4 h-4 shrink-0" />
+                </a>
+              ))}
             </div>
           </div>
         </div>

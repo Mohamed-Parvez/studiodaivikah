@@ -2,12 +2,7 @@
 
 import React from "react";
 import { useState, useEffect } from "react";
-
-type GalleryImage = {
-  id: string;
-  image: string;
-  createdAt: string;
-};
+import type { GalleryImage } from "@/types";
 
 const Showcase = () => {
   const [images, setImages] = useState<GalleryImage[]>([]);

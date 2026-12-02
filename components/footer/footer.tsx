@@ -1,5 +1,6 @@
 import Image from "next/image";
 import React from "react";
+import { SITE_CONFIG } from "@/constants/site";
 
 const Footer = () => {
   return (
@@ -11,7 +12,7 @@ const Footer = () => {
         src={"/icons/copyright.svg"}
       />
       <p className="font-noraml text-center text-wrap text-[10px] sm:text-[12px] tracking-[3px] text-black">
-        STUDIO DAIVIKAH. ALL RIGHTS RESERVED
+        {SITE_CONFIG.copyright}
       </p>
     </main>
   );

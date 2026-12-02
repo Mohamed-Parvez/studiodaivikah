@@ -1,52 +1,38 @@
 import type { Metadata } from "next";
 import PortfolioContent from "@/components/portfolio/portfolioContent";
+import { SITE_CONFIG } from "@/constants/site";
+import { createBreadcrumbJsonLd, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+
+const portfolioDescription =
+  "Explore Studio Daivikah's portfolio of architectural, interior design, 3D visualization, and sustainable construction projects.";
 
 export const metadata: Metadata = {
   title: "Architecture & Design Portfolio",
-  description:
-    "Explore Studio Daivikah's portfolio of architectural, interior design, 3D visualization, and sustainable construction projects.",
+  description: portfolioDescription,
   alternates: {
     canonical: "/portfolio",
   },
   openGraph: {
-    title: "Architecture & Design Portfolio | Studio Daivikah",
-    description:
-      "Explore Studio Daivikah's portfolio of architectural, interior design, 3D visualization, and sustainable construction projects.",
-    url: "https://studiodaivikah.com/portfolio",
+    title: `Architecture & Design Portfolio | ${SITE_CONFIG.name}`,
+    description: portfolioDescription,
+    url: `${SITE_CONFIG.url}/portfolio`,
   },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Studio Daivikah Portfolio",
-  url: "https://studiodaivikah.com/portfolio",
-  description: "A showcase of architectural, interior design, and 3D modeling projects by Studio Daivikah.",
-  publisher: {
-    "@type": "ArchitecturalStudio",
-    name: "Studio Daivikah",
-    url: "https://studiodaivikah.com",
-  },
+  name: `${SITE_CONFIG.name} Portfolio`,
+  url: `${SITE_CONFIG.url}/portfolio`,
+  description:
+    "A showcase of architectural, interior design, and 3D modeling projects by Studio Daivikah.",
+  publisher: STUDIO_PUBLISHER_JSON_LD,
 };
 
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://studiodaivikah.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Portfolio",
-      item: "https://studiodaivikah.com/portfolio",
-    },
-  ],
-};
+const breadcrumbJsonLd = createBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Portfolio", path: "/portfolio" },
+]);
 
 export default function PortfolioPage() {
   return (

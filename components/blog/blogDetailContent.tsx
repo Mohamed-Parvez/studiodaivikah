@@ -6,23 +6,7 @@ import Navbar from "@/components/nav/navbar";
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-
-type Project = {
-  id: string;
-  type: string;
-  title: string;
-  image: string;
-  createdAt: string;
-};
-
-type BlogContent = {
-  id: string;
-  projectId: string;
-  paragraphs: string[];
-  images: string[];
-  createdAt: string;
-  updatedAt: string;
-};
+import type { BlogProject as Project, BlogContent } from "@/types";
 
 const BlogDetailContent = () => {
   const params = useParams();

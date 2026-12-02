@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import prisma from "@/lib/Client";
 import PortfolioDetailContent from "@/components/portfolio/portfolioDetailContent";
+import { SITE_CONFIG } from "@/constants/site";
+import { STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const title = `${project.title.toUpperCase()}`;
     const description =
       project.blog?.paragraphs?.[0]?.slice(0, 160) ||
-      `${project.title} (${project.type}) by Studio Daivikah.`;
+      `${project.title} (${project.type}) by ${SITE_CONFIG.name}.`;
     const image = project.image || "/images/preview.png";
 
     return {
@@ -34,15 +36,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         canonical: `/portfolio/${id}`,
       },
       openGraph: {
-        title: `${title} | Studio Daivikah`,
+        title: `${title} | ${SITE_CONFIG.name}`,
         description,
-        url: `https://studiodaivikah.com/portfolio/${id}`,
+        url: `${SITE_CONFIG.url}/portfolio/${id}`,
         type: "article",
         images: [{ url: image, alt: project.title }],
       },
       twitter: {
         card: "summary_large_image",
-        title: `${title} | Studio Daivikah`,
+        title: `${title} | ${SITE_CONFIG.name}`,
         description,
         images: [image],
       },
@@ -73,11 +75,7 @@ export default async function PortfolioDetailPage({ params }: Props) {
         genre: project.type,
         image: project.image,
         dateCreated: project.createdAt,
-        creator: {
-          "@type": "ArchitecturalStudio",
-          name: "Studio Daivikah",
-          url: "https://studiodaivikah.com",
-        },
+        creator: STUDIO_PUBLISHER_JSON_LD,
         description: project.blog?.paragraphs?.[0] || `${project.title} project`,
       };
     }

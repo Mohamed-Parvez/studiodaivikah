@@ -1,52 +1,38 @@
 import type { Metadata } from "next";
 import FeaturedContent from "@/components/featured/featuredContent";
+import { SITE_CONFIG } from "@/constants/site";
+import { createBreadcrumbJsonLd, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+
+const featuredDescription =
+  "Explore Studio Daivikah features. Read press coverage, media features, architectural announcements, and milestones.";
 
 export const metadata: Metadata = {
-  title: "Featured | Studio Daivikah",
-  description:
-    "Explore Studio Daivikah features. Read press coverage, media features, architectural announcements, and milestones.",
+  title: `Featured | ${SITE_CONFIG.name}`,
+  description: featuredDescription,
   alternates: {
     canonical: "/featured",
   },
   openGraph: {
-    title: "Featured | Studio Daivikah",
-    description:
-      "Explore Studio Daivikah features. Read press coverage, media features, architectural announcements, and milestones.",
-    url: "https://studiodaivikah.com/featured",
+    title: `Featured | ${SITE_CONFIG.name}`,
+    description: featuredDescription,
+    url: `${SITE_CONFIG.url}/featured`,
   },
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Studio Daivikah Featured Media & Press",
-  url: "https://studiodaivikah.com/featured",
-  description: "Press coverage, media features, and news coverage of Studio Daivikah.",
-  publisher: {
-    "@type": "ArchitecturalStudio",
-    name: "Studio Daivikah",
-    url: "https://studiodaivikah.com",
-  },
+  name: `${SITE_CONFIG.name} Featured Media & Press`,
+  url: `${SITE_CONFIG.url}/featured`,
+  description:
+    "Press coverage, media features, and news coverage of Studio Daivikah.",
+  publisher: STUDIO_PUBLISHER_JSON_LD,
 };
 
-const breadcrumbJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
-    {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: "https://studiodaivikah.com",
-    },
-    {
-      "@type": "ListItem",
-      position: 2,
-      name: "Featured",
-      item: "https://studiodaivikah.com/featured",
-    },
-  ],
-};
+const breadcrumbJsonLd = createBreadcrumbJsonLd([
+  { name: "Home", path: "/" },
+  { name: "Featured", path: "/featured" },
+]);
 
 export default function FeaturedPage() {
   return (
