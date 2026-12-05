@@ -20,6 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!project) {
       return {
         title: "Article Not Found",
+        robots: {
+          index: false,
+          follow: true,
+        },
       };
     }
 
@@ -32,6 +36,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title,
       description,
+      robots: {
+        index: false,
+        follow: true,
+        googleBot: {
+          index: false,
+          follow: true,
+        },
+      },
       alternates: {
         canonical: `/blog/${id}`,
       },
@@ -52,6 +64,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } catch {
     return {
       title: "Blog Article",
+      robots: {
+        index: false,
+        follow: true,
+      },
     };
   }
 }
