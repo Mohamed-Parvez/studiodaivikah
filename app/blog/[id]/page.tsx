@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import prisma from "@/lib/Client";
 import BlogDetailContent from "@/components/blog/blogDetailContent";
 import { SITE_CONFIG } from "@/constants/site";
-import { STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+import { NOINDEX_FOLLOW_ROBOTS, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -20,10 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!project) {
       return {
         title: "Article Not Found",
-        robots: {
-          index: false,
-          follow: true,
-        },
+        robots: NOINDEX_FOLLOW_ROBOTS,
       };
     }
 
@@ -36,14 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title,
       description,
-      robots: {
-        index: false,
-        follow: true,
-        googleBot: {
-          index: false,
-          follow: true,
-        },
-      },
+      robots: NOINDEX_FOLLOW_ROBOTS,
       alternates: {
         canonical: `/blog/${id}`,
       },
@@ -64,10 +54,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } catch {
     return {
       title: "Blog Article",
-      robots: {
-        index: false,
-        follow: true,
-      },
+      robots: NOINDEX_FOLLOW_ROBOTS,
     };
   }
 }

@@ -23,3 +23,13 @@ export const STUDIO_PUBLISHER_JSON_LD = {
   name: SITE_CONFIG.name,
   url: SITE_CONFIG.url,
 } as const;
+
+/** Shared robots directive to exclude detail routes from Google Search while keeping links crawlable. */
+export const NOINDEX_FOLLOW_ROBOTS = {
+  index: false,
+  follow: true,
+  googleBot: {
+    index: false,
+    follow: true,
+  },
+} as const;

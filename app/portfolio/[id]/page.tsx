@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import prisma from "@/lib/Client";
 import PortfolioDetailContent from "@/components/portfolio/portfolioDetailContent";
 import { SITE_CONFIG } from "@/constants/site";
-import { STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
+import { NOINDEX_FOLLOW_ROBOTS, STUDIO_PUBLISHER_JSON_LD } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!project) {
       return {
         title: "Project Not Found",
+        robots: NOINDEX_FOLLOW_ROBOTS,
       };
     }
 
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title,
       description,
+      robots: NOINDEX_FOLLOW_ROBOTS,
       alternates: {
         canonical: `/portfolio/${id}`,
       },
@@ -53,6 +55,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     console.warn("generateMetadata portfolio error:", error);
     return {
       title: "Portfolio Project",
+      robots: NOINDEX_FOLLOW_ROBOTS,
     };
   }
 }
