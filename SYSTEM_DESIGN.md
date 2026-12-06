@@ -230,105 +230,64 @@ erDiagram
 
 ---
 
-## 4. Subsystem Pipelines & Workflows
+## 4. Key Request Flows (How Features Work End-to-End)
 
-### 4.1 Career Application & Dual Email Notification Pipeline
+Rather than complex background queues, the application uses straightforward **HTTP Request -> Validate -> Store -> Notify** flows powered by Next.js API Route Handlers (`/api/*`).
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Candidate as Candidate (Web Browser)
-    participant Client as Frontend (/careers)
-    participant UploadAPI as /api/careers/upload-resume
-    participant ApplyAPI as /api/careers/apply
-    participant DB as Neon PostgreSQL (Prisma)
-    participant SMTP as Nodemailer SMTP
+### 4.1 Job Application & Email Flow (`/careers`)
 
-    alt Resume as Direct File
-        Candidate->>Client: Selects PDF/DOCX resume file
-        Client->>UploadAPI: POST multipart/form-data
-        UploadAPI->>UploadAPI: Stream file buffer directly to Cloudinary (raw)
-        UploadAPI-->>Client: Returns { fileUrl: string }
-    else Resume as External Link
-        Candidate->>Client: Enters Google Drive / Portfolio link
-    end
-
-    Candidate->>Client: Clicks "Submit Application"
-    Client->>ApplyAPI: POST application payload
-    ApplyAPI->>DB: prisma.jobApplication.create(...)
-    
-    par Candidate Confirmation
-        ApplyAPI->>SMTP: Send acknowledgment email (Candidate)
-        SMTP-->>Candidate: Receives "Application Received" email
-    and Admin Notification (With Fallback Resilience)
-        ApplyAPI->>ApplyAPI: Prepare attachment from Cloudinary URL (or legacy buffer/file)
-        alt Direct Attachment Succeeded
-            ApplyAPI->>SMTP: Send Notification + Resume Attachment (High Priority)
-        else Attachment Unavailable / Stream Failed
-            ApplyAPI->>SMTP: Retry Notification without attachment (Clickable Resume Link)
-        end
-        SMTP-->>ApplyAPI: Admin Email Delivered
-    end
-
-    ApplyAPI-->>Client: Returns HTTP 201 Success
-    Client-->>Candidate: Displays Confirmation UI
-```
-
----
-
-### 4.2 Cloud-Native Cloudinary Storage Architecture
-
-In serverless environments (Vercel / AWS Lambda), the local disk is strictly read-only (`EROFS`). All image and resume uploads stream directly from memory buffers into Cloudinary without touching local disk or Vercel Blob:
-
-```mermaid
-flowchart TD
-    Start["Incoming File Upload Request"] --> Validate["Validate File Size (<10MB) & Extension"]
-    Validate --> CheckCreds{"Cloudinary Env Vars Set?\n(CLOUDINARY_CLOUD_NAME / KEY / SECRET)"}
-    CheckCreds -- No --> ConfigError["Return HTTP 500 Configuration Error"]
-    CheckCreds -- Yes --> StreamUpload["Stream In-Memory Buffer to Cloudinary"]
-    StreamUpload --> UploadSuccess{"Upload OK?"}
-    UploadSuccess -- Yes --> ReturnCDN["Return Secure HTTPS Cloudinary URL"]
-    UploadSuccess -- No --> UploadError["Log Error & Return HTTP 500"]
-```
-
----
-
-### 4.3 SEO & Google Sitelinks Architecture
-
-The site aligns Schema.org metadata, XML sitemaps, and SSR content to promote the primary pages (**About**, **Services**, **Portfolio**, **Contact**) in Google Search:
+**Step-by-Step Flow:**
+1. **Resume Input (Upload or Link)**:
+   - *File Upload*: Browser posts the `.pdf`, `.doc`, or `.docx` file to `POST /api/careers/upload-resume`, which streams it directly to Cloudinary and returns a secure `https://` URL.
+   - *External Link*: Applicant pastes a Google Drive / portfolio link directly.
+2. **Database Persistence**:
+   - Browser submits the form to `POST /api/careers/apply`.
+   - The server validates fields and saves a `JobApplication` record in PostgreSQL (`status: "PENDING"`).
+3. **Dual Email Delivery (`Promise.allSettled`)**:
+   - **Candidate Email**: Sends an immediate confirmation receipt.
+   - **Admin Email**: Sends applicant details with the resume attached (if attaching fails for any reason, the server automatically retries without the attachment while keeping the clickable resume link).
 
 ```mermaid
 flowchart LR
-    subgraph MetadataGraph["JSON-LD Schema.org (@graph in layout.tsx)"]
-        WebSite["WebSite Entity\n(@id: #website)"]
-        Studio["ArchitecturalStudio\n(@id: #organization)"]
-        SiteNav["SiteNavigationElement (ItemList)\n1. About (/about)\n2. Services (/services)\n3. Portfolio (/portfolio)\n4. Contact (/contact)"]
-    end
-
-    subgraph Subpages["Subpage Breadcrumbs & SSR"]
-        BC_About["BreadcrumbList: Home > About Us"]
-        BC_Services["BreadcrumbList: Home > Services"]
-        BC_Portfolio["BreadcrumbList + SSR Projects (revalidate: 60)"]
-        BC_Contact["BreadcrumbList: Home > Contact"]
-    end
-
-    subgraph DetailExclusion["Detail Route Index Exclusion (NOINDEX_FOLLOW_ROBOTS)"]
-        NoIndexPortfolio["/portfolio/[id] -> robots: noindex, follow"]
-        NoIndexBlog["/blog/[id] -> robots: noindex, follow"]
-    end
-
-    subgraph Sitemaps["Sitemap & Robots Rules"]
-        Sitemap["sitemap.ts -> /sitemap.xml\n(5 focused routes: /, /about, /services, /portfolio, /contact)"]
-        Robots["robots.ts -> /robots.txt\nAllow: /\nDisallow: /admin, /api/"]
-    end
-
-    Googlebot["Googlebot Crawler"] --> Robots
-    Googlebot --> Sitemap
-    Googlebot --> MetadataGraph
-    Googlebot --> Subpages
-    Googlebot --> DetailExclusion
-    Googlebot ==> SitelinksCluster["Google SERP Result:\nArchitecture and Interior Design firm | Studio Daivikah | Chennai\n[About Us]  [Portfolio]  [Services]  [Contact Us]"]
+    User["Candidate Browser"] -->|"1. Upload Resume"| UploadAPI["/api/careers/upload-resume"]
+    UploadAPI -->|"2. Return URL"| Cloudinary["Cloudinary CDN (raw)"]
+    User -->|"3. Submit Form + URL"| ApplyAPI["/api/careers/apply"]
+    ApplyAPI -->|"4. Save Record"| DB[("Neon PostgreSQL")]
+    ApplyAPI -->|"5a. Receipt"| CandidateMail["Candidate Email"]
+    ApplyAPI -->|"5b. Alert + Retry Fallback"| AdminMail["Admin Email"]
 ```
+
+---
+
+### 4.2 Direct Cloudinary Upload Flow (Serverless-Safe)
+
+Because Vercel runs serverless functions on a read-only filesystem, **zero files are written to local disk**:
+
+| Upload Type | Route / Trigger | Target Folder | Key Rules |
+| :--- | :--- | :--- | :--- |
+| **Candidate Resumes** | `POST /api/careers/upload-resume` | `resumes` | `.pdf`, `.doc`, `.docx`, max `10 MB`, `resource_type: "raw"` |
+| **Admin Cropped Thumbnails** | `POST /api/upload` | `mpd` | Streamed buffer from `ImageCropperModal` |
+| **Admin CMS Galleries** | Client Cloudinary Widget | `mpd`, `mpd/team`, `mpd/showcase`, `publications` | Direct browser-to-Cloudinary widget upload |
+
+```mermaid
+flowchart LR
+    File["Select File (< 10 MB)"] --> Validate["Check Extension & Cloudinary Env Vars"]
+    Validate -->|"Valid"| Stream["Stream Memory Buffer to Cloudinary"]
+    Stream --> CDN["Return Secure HTTPS URL"]
+    Validate -->|"Invalid / Missing Keys"| Error["Return HTTP 400 / 500 JSON"]
+```
+
+---
+
+### 4.3 SEO & Google Sitelinks Strategy
+
+To guide Google Search to show **only** the main firm pages (**About Us**, **Portfolio**, **Services**, **Contact Us**) under `studiodaivikah.com`, crawling and indexing are split cleanly into three tiers:
+
+| Route Group | Routes | Search Rule | Reason |
+| :--- | :--- | :--- | :--- |
+| **Core Sitelinks** | `/`, `/about`, `/services`, `/portfolio`, `/contact` | Indexed + in `sitemap.xml` + `SiteNavigationElement` | Primary studio pages promoted as Google sitelinks (`/portfolio` uses SSR `revalidate: 60`) |
+| **Detail Pages** | `/portfolio/[id]`, `/blog/[id]` | `NOINDEX_FOLLOW_ROBOTS` (`noindex, follow`) | Prevent individual posts/projects from appearing as sitelinks |
+| **Private / System** | `/admin`, `/api/*` | Disallowed in `robots.ts` | Block search crawlers from admin dashboard and APIs |
 
 ---
 
