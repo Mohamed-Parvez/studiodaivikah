@@ -9,57 +9,14 @@
 
 ```mermaid
 flowchart TD
-    subgraph ClientLayer["Client Layer (Browsers & Devices)"]
-        WebUser["Public Visitors / Applicants"]
-        AdminUser["Studio Administrators"]
-        Crawler["Search Engines (Googlebot, Bing)"]
-    end
+    Visitors["Public Visitors / Applicants"] --> Frontend["Frontend (Next.js / React)"]
+    Admins["Studio Admins"] --> Frontend
 
-    subgraph EdgeCDN["Edge & CDN Tier (Vercel Edge Network)"]
-        DNS["DNS / SSL Routing (studiodaivikah.com)"]
-        EdgeCache["Edge Cache & Static Asset Delivery"]
-    end
+    Frontend --> Backend["Backend API (Next.js Server)"]
 
-    subgraph AppLayer["Application Tier (Next.js 16 App Router)"]
-        RSC["React Server Components (SSR / ISR)"]
-        RCC["React Client Components (Interactive UI)"]
-        APIRoutes["Route Handlers (/api/*)"]
-        SharedModules["Shared Modules (types/, constants/, lib/)"]
-        SEOEngine["SEO Engine (Metadata, Sitemap, Schema.org)"]
-    end
-
-    subgraph StorageLayer["Cloud Storage Tier"]
-        Cloudinary["Cloudinary CDN (Images & Raw Documents)"]
-    end
-
-    subgraph DataLayer["Persistence Tier"]
-        Prisma["Prisma ORM 6"]
-        NeonDB[("Neon Serverless PostgreSQL\n(AWS us-east-1 Pooler)")]
-    end
-
-    subgraph ExternalServices["External Integration Services"]
-        GmailSMTP["Nodemailer SMTP (Google Workspace / Gmail)"]
-        VercelAnalytics["Vercel Web Analytics"]
-        GSC["Google Search Console"]
-    end
-
-    WebUser --> DNS
-    AdminUser --> DNS
-    Crawler --> DNS
-    DNS --> EdgeCache
-    EdgeCache --> RSC
-    EdgeCache --> RCC
-    RCC --> APIRoutes
-    RSC --> SharedModules
-    RCC --> SharedModules
-    APIRoutes --> SharedModules
-    RSC --> Prisma
-    APIRoutes --> Prisma
-    APIRoutes --> StorageLayer
-    APIRoutes --> GmailSMTP
-    Prisma --> NeonDB
-    SEOEngine --> GSC
-    RCC --> VercelAnalytics
+    Backend --> DB[("PostgreSQL")]
+    Backend --> Storage["File Storage (Cloudinary)"]
+    Backend --> Email["Email Service (Nodemailer)"]
 ```
 
 ---
