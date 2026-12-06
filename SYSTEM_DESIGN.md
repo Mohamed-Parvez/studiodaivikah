@@ -195,18 +195,20 @@ flowchart LR
     ServerRender -->|"Prisma Query"| DB[("Neon PostgreSQL")]
     ServerRender -->|"HTML + Hydrated UI"| User
 
-    NextApp -->|"Careers Resume Upload"| UploadResume["POST /api/careers/upload-resume"]
-    UploadResume -->|"Stream Raw File"| Cloudinary["Cloudinary CDN"]
-    Cloudinary -->|"Return HTTPS URL"| UploadResume
+    NextApp -->|"1. Upload Resume File"| UploadResume["POST /api/careers/upload-resume"]
+    UploadResume -->|"2. Stream Raw File"| Cloudinary["Cloudinary CDN"]
+    Cloudinary -->|"3. Return Cloudinary secure_url"| UploadResume
+    UploadResume -->|"4. resumeUrl"| NextApp
 
-    NextApp -->|"Submit Job Application"| ApplyAPI["POST /api/careers/apply"]
-    ApplyAPI -->|"Save JobApplication"| DB
-    ApplyAPI -->|"Dual Emails (Candidate + Admin)"| SMTP["Nodemailer Gmail SMTP"]
+    NextApp -->|"5. Submit Form + resumeUrl"| ApplyAPI["POST /api/careers/apply"]
+    ApplyAPI -->|"6. Save JobApplication.resumeUrl"| DB
+    ApplyAPI -->|"7. Dual Emails with Resume Link / Attachment"| SMTP["Nodemailer Gmail SMTP"]
 
     NextApp -->|"Contact Form"| ContactAPI["POST /api/contact"]
     ContactAPI -->|"Send Inquiry & Reply"| SMTP
 
     NextApp -->|"Admin CMS Actions"| AdminAPI["/api/portfolio, /api/blog, /api/careers, /api/team, /api/upload"]
-    AdminAPI -->|"CRUD Operations"| DB
     AdminAPI -->|"Media Upload"| Cloudinary
+    Cloudinary -->|"Return Image URL"| AdminAPI
+    AdminAPI -->|"Save Image URL & Content"| DB
 ```
