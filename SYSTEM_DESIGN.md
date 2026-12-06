@@ -22,7 +22,7 @@ Studio Daivikah is a full-stack digital web platform and content management syst
 - **High Performance & LCP Optimization**: Server-Side Rendering / ISR (`revalidate = 60` on Portfolio) paired with WebP/AVIF asset optimization, blur placeholders, and `next/font` (`Jost`).
 - **Modular Maintainability**: Centralized domain types (`types/`), shared brand/SEO/domain constants (`constants/`), and reusable SEO/Cloudinary helpers (`lib/seo.ts`, `lib/cloudinaryWidget.ts`).
 - **Search Engine Optimization (SEO) & Sitelinks**: Focused XML sitemap (`/sitemap.xml`), JSON-LD Schema.org `@graph` (`WebSite`, `ArchitecturalStudio`, `SiteNavigationElement`, `BreadcrumbList`), and Google Search Console verification.
-- **Serverless Resilience**: Multi-tiered file storage capable of handling read-only serverless file systems (`EROFS`) with seamless cloud failover (Cloudinary / Vercel Blob / Base64 Data URI fallback).
+- **Cloud-Native Media & Document Storage**: All media assets and candidate resumes (`.pdf`, `.doc`, `.docx`) upload directly to **Cloudinary** via in-memory streaming with zero local disk writes (`EROFS`-safe on serverless platforms).
 - **Guaranteed Notification Delivery**: Dual asynchronous email notification pipeline for job applications with attachment existence checks and fallback retry logic.
 
 ---
@@ -50,11 +50,8 @@ flowchart TD
         SEOEngine["SEO Engine (Metadata, Sitemap, Schema.org)"]
     end
 
-    subgraph StorageLayer["Resilient Multi-Tier Storage"]
-        Cloudinary["Cloudinary Cloud Storage (Primary CDN)"]
-        VercelBlob["Vercel Blob Storage (Secondary CDN)"]
-        EphemeralDisk["Local / Temporary File Buffer"]
-        MemoryData["In-Memory Base64 Buffer (EROFS Fallback)"]
+    subgraph StorageLayer["Cloud Storage Tier"]
+        Cloudinary["Cloudinary CDN (Images & Raw Documents)"]
     end
 
     subgraph DataLayer["Persistence Tier"]
@@ -98,7 +95,7 @@ flowchart TD
 | **API & Routing (`app/api/`)** | Next.js Route Handlers for CMS CRUD, resume uploads, contact forms, and career applications |
 | **Database ORM** | Prisma Client 6.11.1 (`prisma/schema.prisma`) |
 | **Database Engine** | Neon Serverless PostgreSQL (`aws.neon.tech:5432`) |
-| **File Storage** | Cloudinary + Vercel Blob + Ephemeral Disk + Base64 Data URI Fallback |
+| **File Storage** | Cloudinary (`res.cloudinary.com`) for images and `raw` documents (resumes) |
 | **Notification Engine** | Nodemailer 7.0.6 (`apply/route.ts`, `contact/route.ts`) |
 | **Analytics & SEO** | Vercel Analytics, Next.js Metadata API, Schema.org JSON-LD, `sitemap.ts`, `robots.ts` |
 
@@ -250,7 +247,7 @@ sequenceDiagram
     alt Resume as Direct File
         Candidate->>Client: Selects PDF/DOCX resume file
         Client->>UploadAPI: POST multipart/form-data
-        UploadAPI->>UploadAPI: Process storage tier (Cloudinary -> Vercel Blob -> DataURI)
+        UploadAPI->>UploadAPI: Stream file buffer directly to Cloudinary (raw)
         UploadAPI-->>Client: Returns { fileUrl: string }
     else Resume as External Link
         Candidate->>Client: Enters Google Drive / Portfolio link
@@ -279,31 +276,19 @@ sequenceDiagram
 
 ---
 
-### 4.2 Multi-Tier Resilient Storage Architecture
+### 4.2 Cloud-Native Cloudinary Storage Architecture
 
-In serverless environments, local disk writes fail with `EROFS: read-only file system`. File uploads use a four-stage failover:
+In serverless environments (Vercel / AWS Lambda), the local disk is strictly read-only (`EROFS`). All image and resume uploads stream directly from memory buffers into Cloudinary without touching local disk or Vercel Blob:
 
 ```mermaid
 flowchart TD
-    Start["Incoming File Upload Request"] --> CheckCloudinary{"Is Cloudinary Configured?\n(CLOUDINARY_URL)"}
-    
-    CheckCloudinary -- Yes --> UploadCloudinary["Upload to Cloudinary CDN"]
-    UploadCloudinary --> CloudinarySuccess{"Upload OK?"}
-    CloudinarySuccess -- Yes --> ReturnCDN["Return Secure HTTPS CDN URL"]
-    CloudinarySuccess -- No --> CheckBlob
-    
-    CheckCloudinary -- No --> CheckBlob{"Is Vercel Blob Configured?\n(BLOB_READ_WRITE_TOKEN)"}
-    CheckBlob -- Yes --> UploadBlob["Upload to @vercel/blob"]
-    UploadBlob --> BlobSuccess{"Upload OK?"}
-    BlobSuccess -- Yes --> ReturnBlob["Return Vercel Blob CDN URL"]
-    BlobSuccess -- No --> LocalCheck
-    
-    CheckBlob -- No --> LocalCheck{"Can write to local disk?\n(fs.mkdirSync)"}
-    LocalCheck -- Yes (Local Dev) --> WriteDisk["Write to public/uploads/"]
-    WriteDisk --> ReturnLocal["Return Local Relative URL (/uploads/...)"]
-    
-    LocalCheck -- No (EROFS / Serverless) --> Base64Fallback["Generate in-memory Data URI\n(data:application/pdf;base64,...)"]
-    Base64Fallback --> ReturnDataURI["Return Data URI (Zero Disk Dependency)"]
+    Start["Incoming File Upload Request"] --> Validate["Validate File Size (<10MB) & Extension"]
+    Validate --> CheckCreds{"Cloudinary Env Vars Set?\n(CLOUDINARY_CLOUD_NAME / KEY / SECRET)"}
+    CheckCreds -- No --> ConfigError["Return HTTP 500 Configuration Error"]
+    CheckCreds -- Yes --> StreamUpload["Stream In-Memory Buffer to Cloudinary"]
+    StreamUpload --> UploadSuccess{"Upload OK?"}
+    UploadSuccess -- Yes --> ReturnCDN["Return Secure HTTPS Cloudinary URL"]
+    UploadSuccess -- No --> UploadError["Log Error & Return HTTP 500"]
 ```
 
 ---
@@ -357,7 +342,7 @@ All route handlers are implemented under `app/api/`:
 
 ### Careers & Recruitment APIs
 - `GET /api/careers`: Lists open, non-hidden job postings.
-- `POST /api/careers/upload-resume`: Processes PDF/DOC resume uploads via the multi-tier storage failover.
+- `POST /api/careers/upload-resume`: Streams PDF/DOC resume uploads directly to Cloudinary (`resource_type: "raw"`).
 - `POST /api/careers/apply`: Persists `JobApplication` and sends dual emails (candidate confirmation + high-priority admin notification).
 - `GET /api/careers/applications`: Lists candidate applications for administrative review.
 
@@ -415,6 +400,5 @@ flowchart TD
 | `EMAIL` | Server | Administrative sender and recipient Gmail/Workspace address. |
 | `APP_PASS` | Server | Google App Password for Nodemailer SMTP authentication. |
 | `ADMIN_EMAIL` | Server | Optional override recipient address for job application alerts. |
-| `CLOUDINARY_URL` / `CLOUDINARY_*` | Server | Cloudinary API keys for cloud storage. |
-| `BLOB_READ_WRITE_TOKEN` | Server | Vercel Blob token for fallback storage. |
+| `CLOUDINARY_CLOUD_NAME` / `API_KEY` / `API_SECRET` | Server | Cloudinary API keys for image and resume uploads. |
 | `NEXT_PUBLIC_BASE_URL` | Universal | Canonical domain (`https://studiodaivikah.com`). |
