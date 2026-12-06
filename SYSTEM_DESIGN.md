@@ -2,7 +2,7 @@
 
 **Target Platform**: Next.js 16 (App Router) / PostgreSQL (Neon) / Vercel Serverless  
 **Domain**: Architecture & Interior Design Digital Platform and Content Management System  
-**Version**: 2.1.0  
+**Version**: 2.2.0  
 
 ---
 
@@ -21,7 +21,7 @@ Studio Daivikah is a full-stack digital web platform and content management syst
 ### Key Architectural Non-Functional Requirements
 - **High Performance & LCP Optimization**: Server-Side Rendering / ISR (`revalidate = 60` on Portfolio) paired with WebP/AVIF asset optimization, blur placeholders, and `next/font` (`Jost`).
 - **Modular Maintainability**: Centralized domain types (`types/`), shared brand/SEO/domain constants (`constants/`), and reusable SEO/Cloudinary helpers (`lib/seo.ts`, `lib/cloudinaryWidget.ts`).
-- **Search Engine Optimization (SEO) & Sitelinks**: Focused XML sitemap (`/sitemap.xml`), JSON-LD Schema.org `@graph` (`WebSite`, `ArchitecturalStudio`, `SiteNavigationElement`, `BreadcrumbList`), and Google Search Console verification.
+- **Search Engine Optimization (SEO) & Sitelinks**: Focused 5-route XML sitemap (`/sitemap.xml`), JSON-LD Schema.org `@graph` (`WebSite`, `ArchitecturalStudio`, `SiteNavigationElement`, `BreadcrumbList`), Google Search Console verification, and explicit `NOINDEX_FOLLOW_ROBOTS` exclusion on detail subroutes (`/portfolio/[id]`, `/blog/[id]`).
 - **Cloud-Native Media & Document Storage**: All media assets and candidate resumes (`.pdf`, `.doc`, `.docx`) upload directly to **Cloudinary** via in-memory streaming with zero local disk writes (`EROFS`-safe on serverless platforms).
 - **Guaranteed Notification Delivery**: Dual asynchronous email notification pipeline for job applications with attachment existence checks and fallback retry logic.
 
@@ -91,7 +91,7 @@ flowchart TD
 | **Frontend Runtime** | React 19, Next.js 16.3.0, Tailwind CSS 4, Jost Google Font |
 | **Shared Types (`types/`)** | `content.ts`, `careers.ts`, `site.ts`, `cloudinary.ts`, `index.ts` |
 | **Shared Constants (`constants/`)** | `site.ts` (`SITE_CONFIG`, `NAV_ITEMS`, `SOCIAL_LINKS`), `portfolio.ts`, `careers.ts`, `services.ts`, `about.ts`, `cloudinary.ts` |
-| **Shared Utilities (`lib/`)** | `Client.ts` (Prisma), `seo.ts` (Breadcrumb/Publisher JSON-LD), `cloudinaryWidget.ts`, `cloudinary.ts`, `staticImages.ts` |
+| **Shared Utilities (`lib/`)** | `Client.ts` (Prisma), `seo.ts` (`BreadcrumbList`, `STUDIO_PUBLISHER_JSON_LD`, `NOINDEX_FOLLOW_ROBOTS`), `cloudinaryWidget.ts`, `cloudinary.ts`, `staticImages.ts` |
 | **API & Routing (`app/api/`)** | Next.js Route Handlers for CMS CRUD, resume uploads, contact forms, and career applications |
 | **Database ORM** | Prisma Client 6.11.1 (`prisma/schema.prisma`) |
 | **Database Engine** | Neon Serverless PostgreSQL (`aws.neon.tech:5432`) |
@@ -261,11 +261,11 @@ sequenceDiagram
         ApplyAPI->>SMTP: Send acknowledgment email (Candidate)
         SMTP-->>Candidate: Receives "Application Received" email
     and Admin Notification (With Fallback Resilience)
-        ApplyAPI->>ApplyAPI: Prepare attachment buffer (Memory/File/URL)
+        ApplyAPI->>ApplyAPI: Prepare attachment from Cloudinary URL (or legacy buffer/file)
         alt Direct Attachment Succeeded
             ApplyAPI->>SMTP: Send Notification + Resume Attachment (High Priority)
-        else Attachment Failed / File Absent (EROFS)
-            ApplyAPI->>SMTP: Retry Notification without attachment (Link only)
+        else Attachment Unavailable / Stream Failed
+            ApplyAPI->>SMTP: Retry Notification without attachment (Clickable Resume Link)
         end
         SMTP-->>ApplyAPI: Admin Email Delivered
     end
@@ -312,6 +312,11 @@ flowchart LR
         BC_Contact["BreadcrumbList: Home > Contact"]
     end
 
+    subgraph DetailExclusion["Detail Route Index Exclusion (NOINDEX_FOLLOW_ROBOTS)"]
+        NoIndexPortfolio["/portfolio/[id] -> robots: noindex, follow"]
+        NoIndexBlog["/blog/[id] -> robots: noindex, follow"]
+    end
+
     subgraph Sitemaps["Sitemap & Robots Rules"]
         Sitemap["sitemap.ts -> /sitemap.xml\n(5 focused routes: /, /about, /services, /portfolio, /contact)"]
         Robots["robots.ts -> /robots.txt\nAllow: /\nDisallow: /admin, /api/"]
@@ -321,7 +326,8 @@ flowchart LR
     Googlebot --> Sitemap
     Googlebot --> MetadataGraph
     Googlebot --> Subpages
-    Googlebot ==> SitelinksCluster["Google SERP Result:\nArchitecture and Interior Design firm | Studio Daivikah | Chennai\n[Portfolio]  [About]  [Services]  [Contact]"]
+    Googlebot --> DetailExclusion
+    Googlebot ==> SitelinksCluster["Google SERP Result:\nArchitecture and Interior Design firm | Studio Daivikah | Chennai\n[About Us]  [Portfolio]  [Services]  [Contact Us]"]
 ```
 
 ---
@@ -348,17 +354,17 @@ All route handlers are implemented under `app/api/`:
 
 ### Administrative & CMS APIs
 - `POST /api/admin/login`: Validates admin credentials for `/admin` access.
-- `POST /api/upload`: Server-side image upload handler.
+- `POST /api/upload`: Server-side cropped image upload handler streaming directly to Cloudinary (`folder: "mpd"`).
 - `POST / PUT / DELETE /api/[entity]/[id]`: Mutation routes for managing Portfolio, Blog, Careers, News, Publications, Showcase, and Team records.
 
 ---
 
 ## 6. Security, Resilience & Performance
 
-1. **Admin Route Isolation**: `/admin` and `/api/` are disallowed in `robots.ts` and excluded from `sitemap.xml`.
+1. **Admin & Detail Route Search Isolation**: `/admin` and `/api/` are disallowed in `robots.ts` and excluded from `sitemap.xml`. Individual project and article detail routes (`/portfolio/[id]`, `/blog/[id]`) emit `NOINDEX_FOLLOW_ROBOTS` via `lib/seo.ts` so only core sitelink pages appear under brand search.
 2. **Input Validation**: Forms validate payloads client-side and server-side (`zod` schemas on Contact; structured validation on Career Applications).
-3. **Serverless Email & Storage Safety**: Filesystem operations handle `EROFS` safely; email attachments validate existence with `fs.existsSync`, decode `data:` URIs to memory `Buffer`s, and retry without attachments if stream delivery fails.
-4. **Image Optimization**: Configured `next.config.ts` with AVIF/WebP negotiation, 30-day cache TTL (`2592000s`), `agentRules: false`, and Cloudinary/Unsplash remote patterns.
+3. **Email Attachment Resilience**: Career application notifications attach Cloudinary resume URLs directly and validate local/legacy `data:` buffers cleanly, automatically retrying without attachments if attachment streaming fails.
+4. **Image & Build Optimization**: Configured `next.config.ts` with AVIF/WebP negotiation, 30-day cache TTL (`2592000s`), `agentRules: false`, and Cloudinary/Unsplash remote patterns.
 
 ---
 
@@ -400,5 +406,6 @@ flowchart TD
 | `EMAIL` | Server | Administrative sender and recipient Gmail/Workspace address. |
 | `APP_PASS` | Server | Google App Password for Nodemailer SMTP authentication. |
 | `ADMIN_EMAIL` | Server | Optional override recipient address for job application alerts. |
-| `CLOUDINARY_CLOUD_NAME` / `API_KEY` / `API_SECRET` | Server | Cloudinary API keys for image and resume uploads. |
-| `NEXT_PUBLIC_BASE_URL` | Universal | Canonical domain (`https://studiodaivikah.com`). |
+| `CLOUDINARY_CLOUD_NAME` | Server | Cloudinary cloud identifier for `lib/cloudinary.ts` and API uploads. |
+| `CLOUDINARY_API_KEY` | Server | Cloudinary API key for server-side image and resume uploads. |
+| `CLOUDINARY_API_SECRET` | Server | Cloudinary API secret for signed stream uploads. |
